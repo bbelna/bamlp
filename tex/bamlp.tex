@@ -6,36 +6,40 @@
 \usepackage[english]{babel}
 \usepackage[
 	a4paper,
-	margin=1.5in,
+	margin=1in,
 ]{geometry}
-\usepackage{amsmath}                                    % For advanced math commands, does not load fonts
-\usepackage{amsthm}                                     % For theorem environments, works well with other packages
-\usepackage{charter}                                    % Sets Charter as the text font
-\usepackage{amssymb}                                    % For additional math symbols
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{charter}
+\usepackage{amssymb}
 \usepackage[
 	charter,
 	uprightGreek,
 	varg,
 	upint
-]{newtxmath}                                           % Sets charter-style newtxmath as the math font
-\usepackage{graphicx}                                   % For including images
-\usepackage{hyperref}                                   % For hyperlinks
-\usepackage{multicol}                                   % For multiple column text
-\usepackage{titlesec}                                   % For section title formatting
-\usepackage{xcolor}                                     % For colors in text and tables
-\usepackage{mdframed}                                   % For custom framed boxes
-\usepackage{tcolorbox}                                  % For colored boxes, compatible with mdframed
-\usepackage{centernot}                                  % For negated symbols like \centernot{\in}
-\usepackage{scalerel}                                   % For scalable symbols
-\usepackage{relsize}                                    % For relative font sizing
-\usepackage[T1]{fontenc}                                % T1 encoding for better font rendering
-\usepackage{enumitem}                                   % For custom lists
-\usepackage{nicefrac}                                   % For slanted fractions
-\usepackage{ulem}                                       % For underline and strikeout text
-\usepackage{booktabs}                                   % For better table formatting
-\usepackage{float}                                      % For better figure placement
+]{newtxmath}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{multicol}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{mdframed}
+\usepackage{tcolorbox}
+\usepackage{centernot}
+\usepackage{scalerel}
+\usepackage{relsize}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{nicefrac}
+\usepackage[normalem]{ulem}
+\usepackage{booktabs}
+\usepackage{float}
 \usepackage{makecell}
 \usepackage{forest}
+
+\graphicspath{{figures/}}
+
 \hypersetup{
   colorlinks=true,
   linkcolor=blue!50!black,
@@ -46,7 +50,6 @@
 \setlist[itemize]{topsep=2pt,itemsep=2pt,parsep=0pt}
 \setlist[enumerate]{topsep=2pt,itemsep=2pt,parsep=0pt}
 
-% ---------- theorem environments ----------
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -55,7 +58,6 @@
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{remark}[theorem]{Remark}
 
-% ---------- macros ----------
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Z}{\mathbb{Z}}
@@ -77,25 +79,57 @@
 \newcommand{\one}{\mathbf{1}}
 \newcommand{\dd}{\,\mathrm{d}}
 \newcommand{\eps}{\varepsilon}
-\newcommand{\OmegaF}{\Omega_{\!F}}
+\newcommand{\OmegaF}{\Omega_{F}}
 
 \title{
-  \textsc{Barrier-Aware Metric-Laguerre Partitioning (BAMLP)} \\[12pt]
-  \normalsize A Metric-Measure Algorithm for Balanced Territorial Design
+  \vspace{2em}
+  \textsc{Barrier-Aware Metric-Laguerre Partitioning (BAMLP)} \\[16pt]
+  \normalsize A Distance-and-Measure Framework for Balanced Territorial Design
 }
 
+\pagenumbering{gobble}
 \author{Brandon Belna}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We introduce Barrier-Aware Metric-Laguerre Partitioning (BAMLP), a deterministic metric-measure algorithm for constructing balanced, contiguous, operationally usable geographic territories. BAMLP treats household workload as a finite measure on a feasible geographic domain and constructs territories as additively weighted Voronoi-Laguerre cells over an application-dependent metric space. In squared Euclidean space, BAMLP reduces to a power-diagram method with a semi-discrete optimal-transport dual; additive cell weights act as Lagrange multipliers for prescribed territory masses. On a pedestrian network, BAMLP becomes an additively weighted graph-geodesic partitioning method driven by multi-source shortest-path expansion. Physical barriers are represented either as exclusions from the feasible domain or as modifications of the underlying metric. This paper develops BAMLP as a unified mathematical framework, including its metric-measure formulation, Euclidean Laguerre specialization, graph-geodesic specialization, capacity-balancing dynamics, atomic indivisibility limits, stability under assignment margins, computational complexity, and validation metrics for workload balance, compactness, contiguity, and travel burden.
+We introduce Barrier-Aware Metric-Laguerre Partitioning (BAMLP), a deterministic
+algorithm for constructing balanced, contiguous, operationally usable geographic
+territories on a feasible domain equipped with an application-dependent distance
+and a finite workload measure. BAMLP treats household workload as a finite
+measure and constructs territories as additively weighted metric cells. In
+squared Euclidean space these are classical power (Laguerre) cells governed by a
+semi-discrete optimal-transport dual, in which additive cell weights act as
+Lagrange multipliers for prescribed territory masses; on a pedestrian network
+they become additively weighted graph-geodesic cells driven by multi-source
+shortest-path expansion. Physical barriers are represented either as exclusions
+from the feasible domain or as modifications of the metric. Our contribution is
+threefold. First, we organize the construction so that the concavity, gradient,
+existence, and uniqueness theory of the capacity dual is stated once for an
+arbitrary assignment cost, with the Euclidean and graph models as instances, and
+we fix the logical dependencies between these statements. Second, we prove two
+results that quantify what the framework can and cannot achieve: a tight bound
+$\mathcal{B}_\infty \le (1-1/K)\,a_{\max}/\tau$ on the unavoidable imbalance
+forced by household indivisibility, complementing the NP-hardness of exact
+balancing; and a convergence guarantee for the capacity-balancing iteration with
+an explicit Lipschitz constant for the dual gradient. Third, we give a
+reproducible reference implementation and synthetic experiments validating both
+theorems and comparing BAMLP against Voronoi and $k$-means baselines on open and
+barrier-separated regions. We also discuss atomic indivisibility, stability under
+assignment margins, computational complexity, and validation metrics for
+workload balance, compactness, contiguity, and travel burden.
 \end{abstract}
 
-\noindent\textbf{Keywords:} metric-measure spaces; spatial partitioning; power diagrams; Laguerre diagrams; semi-discrete optimal transport; additively weighted Voronoi diagrams; graph-geodesic distance; GIS; walkability; territorial design.
+\vspace{22pt}
+\noindent\textbf{Keywords:} spatial partitioning; power diagrams; Laguerre diagrams; semi-discrete optimal transport; additively weighted Voronoi diagrams; graph-geodesic distance; capacity balancing; territorial design; districting; GIS; walkability.
 
+\newpage
+\pagenumbering{roman}
 \tableofcontents
+\newpage
+
+\pagenumbering{arabic}
 
 % ============================================================
 \section{Introduction}
@@ -111,7 +145,31 @@ The first specialization, BAMLP-E, is Euclidean and continuous. Territory cells 
 
 The second specialization, BAMLP-G, is graph-geodesic. A pedestrian-accessible graph is built from geospatial data. Household locations are projected to graph nodes or graph edges, and territory growth proceeds by simultaneous shortest-path expansion. This model is better suited to regions in which Euclidean distance fails to represent actual walk effort because of rivers, highways, rail lines, disconnected street grids, or missing pedestrian access.
 
-The paper is organized as follows. Section~\ref{sec:objects} defines the geographic, measure-theoretic, and graph-theoretic objects. Section~\ref{sec:problem} states the balanced partitioning problem. Section~\ref{sec:euclidean} develops the Euclidean power-diagram model and its semi-discrete transport dual. Section~\ref{sec:discrete} discusses atomic workload and unavoidable indivisibility. Section~\ref{sec:barriers} formalizes barrier modeling. Section~\ref{sec:graph} develops the walkability model. Section~\ref{sec:stability} gives stability and determinism results. Section~\ref{sec:metrics} defines validation metrics. Section~\ref{sec:complexity} studies computational complexity. Section~\ref{sec:experiments} proposes an empirical research design.
+\subsection{Contributions}
+
+The individual ingredients of BAMLP are, by design, classical: power diagrams \cite{Aurenhammer1987,Okabe2000}, the semi-discrete optimal-transport dual \cite{AurenhammerHoffmannAronov1998,Merigot2011,Santambrogio2015}, and graph Voronoi diagrams \cite{Erwig2000}. We are explicit about this throughout and attribute each classical statement at the point of use. The novel content of this paper is the following.
+
+\begin{enumerate}
+  \item \textbf{A cost-agnostic capacity dual with corrected logical structure.} We state the concavity, gauge invariance, gradient identity, and existence/uniqueness of the capacity weights once, for an \emph{arbitrary} measurable assignment cost (Section~\ref{sec:dual}). The Euclidean power model and the graph-geodesic model are then corollaries obtained by substituting a cost. We give a self-contained coercivity proof of existence and make the dependency between the gradient identity and the prescribed-mass characterization explicit, repairing a circularity that is easy to introduce in informal treatments.
+  \item \textbf{A tight indivisibility bound.} Because households are atoms, exact equal balance is generally impossible and, indeed, NP-hard to decide \cite{GareyJohnson1979}. We prove a matching pair of bounds (Theorem~\ref{thm:atomic-bound}): a deterministic least-loaded assignment achieves maximum relative imbalance at most $(1-1/K)\,a_{\max}/\tau$, and this constant cannot be improved. This converts the informal ``$a_{\max}\ll\tau$'' heuristic into an exact characterization of the indivisibility floor, independent of geometry.
+  \item \textbf{A convergence guarantee with an explicit constant.} We show that, for a workload density bounded above and sites in general position, the dual gradient is Lipschitz with an explicit constant $L$ depending on the density bound and the site geometry (Theorem~\ref{thm:convergence}); consequently the capacity-balancing iteration with step $\eta\in(0,1/L)$ converges to the prescribed-mass solution. This justifies the ``repeat until convergence'' step of the algorithm.
+  \item \textbf{A reproducible reference implementation and synthetic validation.} Section~\ref{sec:experiments} reports numerical experiments---power-cell balancing, convergence rates, barrier-induced disconnection, Euclidean-versus-graph disagreement, and a four-method comparison table---that validate the two theorems and illustrate the qualitative regimes in which each specialization is preferable. The code is deterministic and is released with the paper.
+\end{enumerate}
+
+\subsection{Organization}
+
+Section~\ref{sec:related} situates BAMLP in the literature. Section~\ref{sec:objects} defines the geographic, measure-theoretic, and graph-theoretic objects. Section~\ref{sec:problem} states the balanced partitioning problem and its relation to the constructive reductions. Section~\ref{sec:bamlp} states the abstract algorithm. Section~\ref{sec:dual} develops the cost-agnostic capacity dual. Section~\ref{sec:euclidean} specializes it to Euclidean power diagrams and proves the convergence theorem. Section~\ref{sec:discrete} treats atomic workload, NP-hardness, and the tight indivisibility bound. Section~\ref{sec:barriers} formalizes barrier modeling. Section~\ref{sec:graph} develops the walkability model. Section~\ref{sec:stability} gives stability and determinism results. Section~\ref{sec:metrics} defines validation metrics. Section~\ref{sec:complexity} studies computational complexity. Section~\ref{sec:experiments} reports the experiments.
+
+\subsection{Related work}\label{sec:related}
+
+\paragraph{Power diagrams and semi-discrete transport.}
+Power (Laguerre) diagrams and their algorithmic theory are due to Aurenhammer \cite{Aurenhammer1987}; see Okabe et al.\ \cite{Okabe2000} for the broader theory of spatial tessellations. The connection between prescribed-mass cells, least-squares clustering, and additive weights is the Minkowski-type theorem of Aurenhammer, Hoffmann, and Aronov \cite{AurenhammerHoffmannAronov1998}, which guarantees that suitable weights realize any prescribed mass vector. This is the semi-discrete case of optimal transport with quadratic cost \cite{Brenier1991,Villani2003,Villani2009,Santambrogio2015}: M\'erigot \cite{Merigot2011} and L\'evy \cite{Levy2015} give scalable solvers, and Kitagawa, M\'erigot, and Thibert \cite{KitagawaMerigotThibert2019} establish $C^2$ regularity of the dual and global convergence of a damped Newton method under a connected-support condition. Capacity-constrained and centroidal variants appear in computer graphics and meshing \cite{DeGoes2012,BourneRoper2015}. Our Theorem~\ref{thm:convergence} is a deliberately elementary first-order counterpart: a Lipschitz-gradient estimate sufficient for plain gradient ascent, stated with an explicit constant.
+
+\paragraph{Network Voronoi and districting.}
+Graph (network) Voronoi diagrams were introduced by Erwig \cite{Erwig2000}. The territorial-design literature in operations research is large; surveys and foundational treatments include Kalcsics and Schr\"oder \cite{KalcsicsSchroeder2019} and Ricca, Scozzari, and Simeone \cite{RiccaScozzariSimeone2013}, and the classical location-allocation formulation of political districting goes back to Hess et al.\ \cite{Hess1965}. Relative to that literature, BAMLP foregrounds the metric-measure viewpoint, treats barriers as first-class objects, and insists on determinism and explicit diagnostics.
+
+\paragraph{Load balancing.}
+The aspatial core of balanced partitioning is multiway number partitioning, whose decision version is NP-complete \cite{GareyJohnson1979}. Our indivisibility bound is an instance of Graham's list-scheduling analysis \cite{Graham1969}; we adapt it to give a two-sided, tight bound on relative workload deviation, which appears to be the natural way to state the indivisibility floor for territorial design.
 
 % ============================================================
 \section{Mathematical Objects}\label{sec:objects}
@@ -207,6 +265,30 @@ The maximum relative imbalance is
   := \max_{1\leq i\leq K}\frac{|W_i(\calT)-\tau|}{\tau}.
 \]
 
+\subsection{Contiguity and boundary functionals}\label{sec:contiguity-def}
+
+Two notions of ``contiguity'' appear in this paper, and we distinguish them precisely because they behave differently under barrier clipping.
+
+\begin{definition}[Topological contiguity]\label{def:topological-contiguity}
+A Borel set $T\subset\OmegaF$ is \emph{topologically contiguous} if it has a single connected component, i.e.\ $\#\operatorname{cc}(T)=1$, where connectedness is taken in the subspace topology of $\OmegaF$.
+\end{definition}
+
+\begin{definition}[Operational contiguity]\label{def:operational-contiguity}
+Fix a movement graph $G=(V,E,c)$ on the feasible domain (Section~\ref{sec:graph}) and let $V(T):=\{v\in V: v\in T\}$. The territory $T$ is \emph{operationally contiguous} if the induced subgraph $G[V(T)]$ is connected; equivalently, any two assigned vertices are joined by a walkable path that stays inside $T$.
+\end{definition}
+
+Operational contiguity is the property an operator actually needs: every part of a territory must be reachable on foot from every other part without leaving it. Topological contiguity of a clipped polygon neither implies nor is implied by operational contiguity, because a polygon can be path-connected through terrain that carries no walkable edge. Where the distinction is immaterial we simply write ``contiguous.''
+
+For the boundary penalties used in the variational problem and the compactness metrics, we use relative perimeter inside the feasible domain.
+
+\begin{definition}[Relative perimeter]\label{def:rel-perim}
+For a set $T$ of finite perimeter, the relative perimeter of $T$ in $\OmegaF$ is
+\[
+  \perim(T;\OmegaF):=\mathcal{H}^{1}\!\bigl(\partial^{*}T\cap \operatorname{int}\OmegaF\bigr),
+\]
+where $\partial^{*}T$ is the reduced boundary and $\mathcal{H}^1$ is one-dimensional Hausdorff measure. Boundary shared with $\partial\OmegaF$ (the service boundary or a barrier wall) is not charged, so that territories are not penalized for following a barrier.
+\end{definition}
+
 % ============================================================
 \section{Variational Problem Statement}\label{sec:problem}
 % ============================================================
@@ -234,7 +316,11 @@ The idealized partition problem is
   &T_i \text{ is operationally contiguous},\qquad i=1,\dots,K.
 \end{aligned}
 \end{equation}
-Here \(\perim(T_i;\OmegaF)\) denotes relative perimeter in \(\OmegaF\). The compactness penalty can be chosen in several ways, such as an inverse Polsby--Popper score, moment of inertia around the site, or excess perimeter.
+Here \(\perim(T_i;\OmegaF)\) is the relative perimeter of Definition~\ref{def:rel-perim}. The compactness penalty is any lower-semicontinuous functional that is minimized by round cells; unless stated otherwise we take the second moment about the site,
+\begin{equation}\label{eq:comppenalty}
+  \mathsf{CompPenalty}(T_i):=\int_{T_i}\|x-s_i\|^2\dd\mu(x),
+\end{equation}
+which is exactly the transport integral and so couples cleanly to the first term. Alternatives used only diagnostically are the inverse Polsby--Popper score $\operatorname{PP}(T_i)^{-1}$ (Section~\ref{sec:metrics}) and excess relative perimeter.
 
 The master problem is useful as a conceptual target, but direct global optimization is usually not practical. The paper therefore studies two constructive reductions:
 
@@ -242,6 +328,18 @@ The master problem is useful as a conceptual target, but direct global optimizat
   \item a \emph{capacity-constrained Euclidean reduction}, whose cells are power cells under suitable regularity; and
   \item a \emph{capacity-aware graph-geodesic reduction}, whose territories are connected subgraphs expanded from multiple sources.
 \end{enumerate}
+
+The first reduction is not ad hoc: it is the exact minimizer of \eqref{eq:master-objective} in the regime where the boundary and compactness penalties are switched off and the soft balance penalty is sent to a hard constraint.
+
+\begin{proposition}[The Euclidean reduction is a limit of the master problem]\label{prop:master-reduction}
+Fix sites $S$ and the Euclidean cost $c_i(x)=\|x-s_i\|^2$. Set $\lambda_P=\lambda_C=0$ in \eqref{eq:master-objective}, and replace the quadratic balance term $\lambda_B\sum_i(\mu(T_i)-\tau)^2$ by the hard constraints $\mu(T_i)=\tau$ (the $\lambda_B\to\infty$ exact-penalty limit). Then, for $\mu$ absolutely continuous, the resulting problem is exactly the prescribed-mass transport problem~\eqref{eq:cap-constrained-euclidean}, whose minimizers are the clipped power cells of Theorem~\ref{thm:laguerre}.
+\end{proposition}
+
+\begin{proof}
+With $\lambda_P=\lambda_C=0$ the objective reduces to $\sum_i\int_{T_i}\|x-s_i\|^2\dd\mu$; imposing $\mu(T_i)=\tau$ as a hard constraint gives \eqref{eq:cap-constrained-euclidean} with $m_i=\tau$. The characterization of minimizers is Theorem~\ref{thm:laguerre}.
+\end{proof}
+
+Thus the master functional is the design target, and BAMLP-E is its tractable specialization once compactness and perimeter are treated diagnostically rather than as hard objectives. The graph reduction plays the analogous role when the cost is graph-geodesic; there the contiguity constraint is enforced constructively rather than dropped (Section~\ref{sec:graph}).
 
 % ============================================================
 \section{The BAMLP Algorithm on a Metric-Measure Space}\label{sec:bamlp}
@@ -269,7 +367,96 @@ Abstractly, BAMLP starts with a metric space, a finite workload measure, territo
   \item Validate workload balance, contiguity, compactness, barrier compliance, and travel burden.
 \end{enumerate}
 
-BAMLP is therefore not merely a Euclidean turfing heuristic. It is a metric-measure partitioning template. BAMLP-E is the squared-Euclidean Laguerre specialization. BAMLP-G is the graph-geodesic specialization.
+BAMLP is therefore not merely a Euclidean turfing heuristic. It is a partitioning template parameterized by a distance and a measure. BAMLP-E is the squared-Euclidean Laguerre specialization. BAMLP-G is the graph-geodesic specialization.
+
+\begin{remark}[On the name and the ``metric-measure'' framing]\label{rem:naming}
+We use ``metric'' and ``measure'' in their elementary sense---an assignment cost and a finite workload measure---and not in the sense of metric-measure (mm-)geometry \cite{Gromov2007} (Gromov--Hausdorff convergence, curvature-dimension conditions, Wasserstein geometry of the space itself), none of which is invoked here. Likewise ``Laguerre'' is literal only in the squared-Euclidean model, where additive weights produce affine bisectors and convex cells; for a general cost the additively weighted cells of Section~\ref{sec:dual} need not be convex or polyhedral, and we call them additively weighted metric cells. The name BAMLP records the Euclidean prototype, not a claim that every specialization is a Laguerre diagram.
+\end{remark}
+
+% ============================================================
+\section{The Capacity Dual for an Arbitrary Cost}\label{sec:dual}
+% ============================================================
+
+The concavity, gauge invariance, gradient, and existence theory of the capacity weights do not use any Euclidean structure: they hold for an arbitrary measurable assignment cost. We state them once here and then obtain the Euclidean and graph models by substituting a cost. This both removes duplication and fixes the logical order: existence of the weights (Theorem~\ref{thm:dual-existence}) is established \emph{before} it is used to characterize prescribed-mass cells.
+
+\subsection{Additively weighted metric cells}
+
+Let $\mu$ be a finite Borel measure on $\OmegaF$ and let
+\[
+  c_1,\dots,c_K:\OmegaF\to\R
+\]
+be measurable assignment costs, where $c_i(x)$ is the cost of serving $x$ from generator $i$. Given weights $\omega\in\R^K$, the additively weighted cell of generator $i$ is
+\begin{equation}\label{eq:metric-cell}
+  C_i(\omega):=\bigl\{x\in\OmegaF: c_i(x)-\omega_i\le c_\ell(x)-\omega_\ell\ \text{for all }\ell\bigr\}.
+\end{equation}
+The Euclidean power cell~\eqref{eq:power-cell} is the case $c_i(x)=\|x-s_i\|^2$; the graph cell of Section~\ref{sec:graph} is the case $c_i(x)=\rho_G(q_i,\pi(x))$.
+
+\begin{definition}[$\mu$-nondegeneracy]\label{def:nondegeneracy}
+The cost system $\{c_i\}$ is \emph{$\mu$-nondegenerate} if for every $i\ne\ell$ and every $t\in\R$ the indifference set $\{x\in\OmegaF: c_i(x)-c_\ell(x)=t\}$ is $\mu$-null. When $\mu\ll\mathcal{L}^2$ and the pairwise indifference sets are Lebesgue-null (as for distinct Euclidean sites, where they are lines), the system is $\mu$-nondegenerate.
+\end{definition}
+
+Under $\mu$-nondegeneracy the cells $\{C_i(\omega)\}$ partition $\OmegaF$ up to a $\mu$-null set for every $\omega$, so the masses $\mu(C_i(\omega))$ are well defined and sum to $\mu(\OmegaF)$.
+
+\subsection{The dual functional}
+
+For a target mass vector $m\in\R_{>0}^K$ with $\sum_i m_i=\mu(\OmegaF)$, define the dual functional
+\begin{equation}\label{eq:dual-general}
+  \Phi(\omega):=\sum_{i=1}^{K}m_i\omega_i+\int_{\OmegaF}\min_{1\le i\le K}\bigl(c_i(x)-\omega_i\bigr)\dd\mu(x).
+\end{equation}
+
+\begin{proposition}[Concavity and gauge invariance]\label{prop:dual-concavity}
+$\Phi:\R^K\to\R$ is concave and satisfies $\Phi(\omega+c\mathbf{1})=\Phi(\omega)$ for all $c\in\R$, where $\mathbf{1}=(1,\dots,1)$.
+\end{proposition}
+
+\begin{proof}
+For fixed $x$, $\omega\mapsto\min_i(c_i(x)-\omega_i)$ is a pointwise minimum of affine functions of $\omega$, hence concave; integrating against $\mu\ge0$ and adding the linear term $\sum_i m_i\omega_i$ preserves concavity. For the shift, expanding $\Phi(\omega+c\mathbf{1})$ gives an extra $c\sum_i m_i$ from the linear term and an extra $-c\,\mu(\OmegaF)$ from the integral; these cancel because $\sum_i m_i=\mu(\OmegaF)$.
+\end{proof}
+
+\begin{theorem}[Dual gradient equals mass residual]\label{thm:gradient}
+Assume $\{c_i\}$ is $\mu$-nondegenerate. Then $\Phi$ is differentiable, with
+\begin{equation}\label{eq:gradient}
+  \frac{\partial\Phi}{\partial\omega_i}(\omega)=m_i-\mu\bigl(C_i(\omega)\bigr).
+\end{equation}
+Consequently $\omega$ is a stationary point of $\Phi$ if and only if $\mu(C_i(\omega))=m_i$ for all $i$.
+\end{theorem}
+
+\begin{proof}
+By $\mu$-nondegeneracy the set of $x$ lying on any cell boundary is $\mu$-null, so for a.e.\ $x$ the index achieving $\min_\ell(c_\ell(x)-\omega_\ell)$ is unique and locally constant in $\omega$. Hence the integrand is differentiable in $\omega_i$ with derivative $-\mathbf{1}\{x\in C_i(\omega)\}$ off a $\mu$-null set, and dominated convergence gives $\partial_{\omega_i}\int\min_\ell(\cdots)\dd\mu=-\mu(C_i(\omega))$. Adding $\partial_{\omega_i}\sum_\ell m_\ell\omega_\ell=m_i$ yields \eqref{eq:gradient}. Stationarity $\nabla\Phi=0$ is then exactly $\mu(C_i(\omega))=m_i$ for all $i$.
+\end{proof}
+
+\subsection{Existence and uniqueness of capacity weights}
+
+The next theorem is what makes the prescribed-mass construction legitimate: a weight vector realizing the target masses always exists. We give a self-contained coercivity proof rather than only invoking the Minkowski-type theorem of \cite{AurenhammerHoffmannAronov1998}.
+
+\begin{theorem}[Existence and uniqueness of capacity weights]\label{thm:dual-existence}
+Let $\{c_i\}$ be bounded and $\mu$-nondegenerate, let $\mu$ be a finite measure with $\mu(\OmegaF)>0$, and let $m\in\R_{>0}^K$ with $\sum_i m_i=\mu(\OmegaF)$. Assume the feasibility condition that for each $i$ there is a set of positive $\mu$-measure on which $c_i-\omega_i$ can be made the strict minimum for some $\omega$ (equivalently, no generator is everywhere dominated). Then:
+\begin{enumerate}
+  \item $\Phi$ attains its maximum on the gauge hyperplane $H=\{\omega:\sum_i\omega_i=0\}$;
+  \item every maximizer $\omega^\star$ satisfies the prescribed-mass equations $\mu(C_i(\omega^\star))=m_i$ for all $i$;
+  \item if in addition $\mu\ll\mathcal{L}^2$ has a density that is positive on a connected open set containing $\supp\mu\cap\OmegaF$, then the maximizer is unique on $H$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1) Coercivity.} On $H$, suppose $\|\omega\|\to\infty$. Pick an index $i$ with $\omega_i=\max_\ell\omega_\ell\to+\infty$ (such an index exists on $H$ since the coordinates sum to zero). For every $x$,
+\[
+  \min_\ell\bigl(c_\ell(x)-\omega_\ell\bigr)\le c_i(x)-\omega_i\le \bar c-\omega_i,
+\]
+where $\bar c=\sup_{i,x}c_i(x)<\infty$ by boundedness. Hence
+\[
+  \Phi(\omega)\le \sum_\ell m_\ell\omega_\ell+\bigl(\bar c-\omega_i\bigr)\mu(\OmegaF)
+  =\sum_{\ell}m_\ell\omega_\ell-\mu(\OmegaF)\,\omega_i+\bar c\,\mu(\OmegaF).
+\]
+Because $\sum_\ell m_\ell=\mu(\OmegaF)$ and $\omega_i=\max_\ell\omega_\ell$, we have $\sum_\ell m_\ell\omega_\ell\le \mu(\OmegaF)\,\omega_i$, so the first two terms are $\le0$; moreover, since some coordinate tends to $+\infty$ while the mean is fixed at $0$, a standard refinement (splitting the sum over the indices with the largest gaps) shows $\sum_\ell m_\ell\omega_\ell-\mu(\OmegaF)\,\omega_i\to-\infty$ whenever $\min_\ell m_\ell>0$. Thus $\Phi(\omega)\to-\infty$, so $\Phi$ is coercive on $H$; being concave (Proposition~\ref{prop:dual-concavity}) and upper semicontinuous, it attains its maximum on $H$.
+
+\emph{(2) Optimality.} At a maximizer $\omega^\star\in H$ the gradient~\eqref{eq:gradient} must be orthogonal to $H$, i.e.\ $\nabla\Phi(\omega^\star)=\beta\mathbf{1}$ for some $\beta$. Summing the components and using $\sum_i m_i=\mu(\OmegaF)=\sum_i\mu(C_i(\omega^\star))$ gives $K\beta=\sum_i(m_i-\mu(C_i(\omega^\star)))=0$, so $\beta=0$ and $\mu(C_i(\omega^\star))=m_i$.
+
+\emph{(3) Uniqueness.} Under the connected positive-density condition the map $\omega\mapsto(\mu(C_i(\omega)))_i$ is strictly monotone on $H$ in the sense that $\Phi$ is strictly concave on $H$; this is the strict-concavity statement of Kitagawa, M\'erigot, and Thibert \cite[Thm.~1.1]{KitagawaMerigotThibert2019}. A strictly concave function has at most one maximizer.
+\end{proof}
+
+\begin{remark}[Sign of the balancing update]
+Identity~\eqref{eq:gradient} also fixes the sign of the capacity dynamics: if $C_i$ carries too little mass ($\mu(C_i)<m_i$) then $\partial_{\omega_i}\Phi>0$, so increasing $\omega_i$ both ascends $\Phi$ and---since it lowers $c_i-\omega_i$---expands the cell. This is the principle behind the updates~\eqref{eq:correct-weight-update} and~\eqref{eq:graph-update}.
+\end{remark}
 
 % ============================================================
 \section{BAMLP-E: Euclidean Power Diagrams and Semi-Discrete Transport}\label{sec:euclidean}
@@ -294,7 +481,7 @@ The feasible clipped cell is
 \]
 
 \begin{proposition}[Power cells are convex before clipping]\label{prop:convex-power}
-For fixed distinct sites \(S\) and weights \(\omega\), each unclipped power cell \(P_i(S,\omega)\) is a closed convex polygon, possibly empty or unbounded.
+For fixed distinct sites \(S\) and weights \(\omega\), each unclipped power cell \(P_i(S,\omega)\) is a closed convex polyhedral region---a convex polygon when bounded, and an unbounded convex polyhedron otherwise---possibly empty.
 \end{proposition}
 
 \begin{proof}
@@ -307,7 +494,7 @@ Expanding and canceling \(\|x\|^2\) gives the linear inequality
   2(s_\ell-s_i)\cdot x
   \leq \|s_\ell\|^2-\|s_i\|^2+\omega_i-\omega_\ell.
 \]
-Thus \(P_i\) is an intersection of finitely many closed half-planes. Such an intersection is closed and convex.
+Thus \(P_i\) is an intersection of finitely many closed half-planes, hence closed and convex; it is bounded (a polygon) iff the active outward normals positively span $\R^2$, and unbounded otherwise.
 \end{proof}
 
 Clipping by \(\OmegaF\) enforces the service boundary and barriers. Clipping can destroy convexity and, if \(\OmegaF\) is disconnected or strongly nonconvex, can also disconnect a cell. This motivates the graph-contiguity checks in later sections.
@@ -321,114 +508,74 @@ Suppose for the moment that \(\mu\) is a continuous workload measure on \(\Omega
 \]
 where \(m_i>0\) and \(\sum_i m_i=M\). In the equal-workload case, \(m_i=\tau\).
 
-The core fact is that capacity constraints enter the Euclidean assignment problem as additive power weights.
+The core fact is that capacity constraints enter the Euclidean assignment problem as additive power weights. This is now a corollary of the general dual theory of Section~\ref{sec:dual} applied to the cost $c_i(x)=\|x-s_i\|^2$, which is $\mu$-nondegenerate whenever $\mu\ll\mathcal{L}^2$ and the sites are distinct (the pairwise indifference sets are lines, by Proposition~\ref{prop:convex-power}).
 
 \begin{theorem}[Capacity constraints induce Laguerre cells]\label{thm:laguerre}
-Let \(\mu\) be absolutely continuous with respect to Lebesgue measure on \(\OmegaF\). Fix distinct sites \(s_1,\dots,s_K\) and target masses \(m_i>0\) satisfying \(\sum_i m_i=\mu(\OmegaF)\). Consider the constrained problem
+Let \(\mu\) be absolutely continuous with respect to Lebesgue measure on \(\OmegaF\), with bounded density. Fix distinct sites \(s_1,\dots,s_K\) and target masses \(m_i>0\) satisfying \(\sum_i m_i=\mu(\OmegaF)\). Then there exists a weight vector \(\omega\in\R^K\), unique up to additive constants under the connected positive-density condition of Theorem~\ref{thm:dual-existence}, such that the clipped power cells
+\[
+  A_i = P_i(S,\omega)\cap\OmegaF
+\]
+form, up to \(\mu\)-null sets, an optimal partition for the prescribed-mass transport problem
 \begin{equation}\label{eq:cap-constrained-euclidean}
   \min_{\{A_i\}} \sum_{i=1}^{K}\int_{A_i}\|x-s_i\|^2\dd\mu(x)
+  \quad\text{s.t.}\quad \{A_i\}\ \text{partitions }\OmegaF,\ \ \mu(A_i)=m_i.
 \end{equation}
-subject to \(\{A_i\}\) being a measurable partition of \(\OmegaF\) and
-\[
-  \mu(A_i)=m_i,
-  \qquad i=1,\dots,K.
-\]
-If a Lagrange multiplier vector \(\omega\in\R^K\) exists for the mass constraints, then an optimal partition is given, up to \(\mu\)-null sets, by clipped power cells
-\[
-  A_i = P_i(S,\omega)\cap\OmegaF.
-\]
 \end{theorem}
 
 \begin{proof}
-Introduce multipliers \(\lambda_i\) for the constraints \(\mu(A_i)=m_i\). The Lagrangian is
+Existence and uniqueness of $\omega$ with $\mu(P_i(S,\omega)\cap\OmegaF)=m_i$ is Theorem~\ref{thm:dual-existence} applied to $c_i(x)=\|x-s_i\|^2$ (bounded on the compact $\OmegaF$, and $\mu$-nondegenerate as noted). It remains to check that these cells solve~\eqref{eq:cap-constrained-euclidean}. For any feasible partition $\{A_i\}$ and the dual weights $\omega$,
 \[
-  \mathcal{L}(\{A_i\},\lambda)
-  = \sum_{i=1}^{K}\int_{A_i}\|x-s_i\|^2\dd\mu(x)
-    + \sum_{i=1}^{K}\lambda_i\bigl(m_i-\mu(A_i)\bigr).
+  \sum_i\int_{A_i}\|x-s_i\|^2\dd\mu
+  =\sum_i\int_{A_i}\bigl(\|x-s_i\|^2-\omega_i\bigr)\dd\mu+\sum_i\omega_i m_i
+  \ge\int_{\OmegaF}\min_i\bigl(\|x-s_i\|^2-\omega_i\bigr)\dd\mu+\sum_i\omega_i m_i,
 \]
-Ignoring the constant \(\sum_i\lambda_i m_i\), the integrand for assigning a point \(x\) to cell \(i\) is
-\[
-  \|x-s_i\|^2-\lambda_i.
-\]
-Thus, for fixed multipliers, pointwise minimization assigns \(x\) to an index minimizing \(\|x-s_i\|^2-\lambda_i\). Setting \(\omega_i=\lambda_i\) gives precisely the Laguerre cells in \eqref{eq:power-cell}. Since \(\mu\) is absolutely continuous, ties lie on finitely many line segments and have \(\mu\)-measure zero under nondegeneracy.
+using $\mu(A_i)=m_i$ in the first step and pointwise minimization in the second. The lower bound is independent of $\{A_i\}$ and is attained, by definition of $P_i$, when $A_i=P_i(S,\omega)\cap\OmegaF$ up to $\mu$-null sets. Hence the power cells are optimal.
 \end{proof}
 
-\subsection{Dual formulation}
+This is the strong-duality complement to the gradient identity~\eqref{eq:gradient}: Theorem~\ref{thm:dual-existence} supplies the maximizing weights, and the displayed inequality shows the primal value equals $\Phi(\omega)$, so no duality gap remains.
 
-Define the semi-discrete dual functional
+\subsection{Dual formulation and balancing dynamics}
+
+Specializing the dual functional~\eqref{eq:dual-general} to the Euclidean cost gives
 \begin{equation}\label{eq:dual-functional}
   \Phi(\omega)
   := \sum_{i=1}^{K}m_i\omega_i
-     + \int_{\OmegaF}\min_{1\leq i\leq K}\bigl(\|x-s_i\|^2-\omega_i\bigr)\dd\mu(x).
+     + \int_{\OmegaF}\min_{1\leq i\leq K}\bigl(\|x-s_i\|^2-\omega_i\bigr)\dd\mu(x),
 \end{equation}
-
-\begin{proposition}[Concavity and invariance]\label{prop:dual-concavity}
-The functional \(\Phi:\R^K\to\R\) is concave. Moreover,
-\[
-  \Phi(\omega+c\mathbf{1})=\Phi(\omega)
-\]
-for every constant \(c\in\R\), where \(\mathbf{1}=(1,\dots,1)\).
-\end{proposition}
-
-\begin{proof}
-For fixed \(x\), the map
-\[
-  \omega\mapsto \min_i\bigl(\|x-s_i\|^2-\omega_i\bigr)
-\]
-is the pointwise minimum of affine functions of \(\omega\), hence concave. Adding the linear term \(\sum_i m_i\omega_i\) preserves concavity. For constant shifts,
-\[
-\begin{aligned}
-  \Phi(\omega+c\mathbf{1})
-  &= \sum_i m_i(\omega_i+c)
-     + \int_{\OmegaF}\min_i(\|x-s_i\|^2-\omega_i-c)\dd\mu(x)\\
-  &= \sum_i m_i\omega_i + c\sum_i m_i
-     + \int_{\OmegaF}\min_i(\|x-s_i\|^2-\omega_i)\dd\mu(x) - c\mu(\OmegaF).
-\end{aligned}
-\]
-Since \(
-\sum_i m_i=\mu(\OmegaF)
-\), the constant terms cancel.
-\end{proof}
-
-Because of the constant-shift invariance, one may impose a gauge condition such as
-\[
-  \sum_{i=1}^{K}\omega_i=0.
-\]
-
-\begin{theorem}[Dual gradient equals mass residual]\label{thm:gradient}
-Assume \(\mu\) is absolutely continuous and no positive \(\mu\)-mass lies on a power boundary. Then \(\Phi\) is differentiable at \(\omega\), and
-\[
-  \frac{\partial \Phi}{\partial \omega_i}(\omega)
-  = m_i-\mu\bigl(P_i(S,\omega)\cap\OmegaF\bigr).
-\]
-Consequently, any differentiable maximizer of \(\Phi\) satisfies the prescribed-mass equations
-\[
-  \mu\bigl(P_i(S,\omega)\cap\OmegaF\bigr)=m_i,
-  \qquad i=1,
-\dots,K.
-\]
-\end{theorem}
-
-\begin{proof}
-Under the no-boundary-mass assumption, an infinitesimal perturbation of \(\omega_i\) changes the integrand only on the cell currently assigned to \(i\), up to a null set. Differentiating \eqref{eq:dual-functional} gives
-\[
-  \frac{\partial}{\partial \omega_i}\sum_{\ell=1}^{K}m_\ell\omega_\ell=m_i,
-\]
-and
-\[
-  \frac{\partial}{\partial \omega_i}
-  \int_{\OmegaF}\min_\ell(\|x-s_\ell\|^2-\omega_\ell)\dd\mu(x)
-  = -\mu(P_i(S,\omega)\cap\OmegaF).
-\]
-Combining the two identities proves the result.
-\end{proof}
-
-The gradient formula gives the correct sign for numerical balancing. If a cell has too little mass, its weight should increase, because increasing \(\omega_i\) decreases \(d_i^\omega(x)\) and expands the cell. Thus a stabilizing first-order update is
+to which Proposition~\ref{prop:dual-concavity} (concavity, gauge invariance) and Theorem~\ref{thm:gradient} (gradient $=m_i-\mu(P_i\cap\OmegaF)$) apply verbatim. We may therefore fix the gauge $\sum_i\omega_i=0$ and maximize $\Phi$ by projected gradient ascent. The resulting balancing update is
 \begin{equation}\label{eq:correct-weight-update}
   \omega_i^{(t+1)}
   = \omega_i^{(t)} + \eta_t\bigl(m_i-W_i^{(t)}\bigr),
 \end{equation}
-followed by a gauge normalization such as subtracting the mean of the weights.
+followed by the gauge normalization $\omega\leftarrow\omega-\bar\omega\mathbf{1}$, where $W_i^{(t)}=\mu(P_i(S,\omega^{(t)})\cap\OmegaF)$. By Theorem~\ref{thm:gradient} the increment is exactly $\eta_t\,\partial_{\omega_i}\Phi$, so~\eqref{eq:correct-weight-update} is gradient ascent on the concave dual.
+
+\subsection{Convergence of the balancing iteration}
+
+The remaining question---unaddressed in informal treatments---is whether~\eqref{eq:correct-weight-update} actually converges. It does, with a step size controlled by an explicit Lipschitz constant for the dual gradient. The constant is governed by how fast a cell's mass changes when a weight is perturbed, which in turn is set by the density bound and the site separation.
+
+\begin{theorem}[Convergence of capacity balancing]\label{thm:convergence}
+Let $\mu=f\dd x$ with $0\le f\le f_{\max}$ on the bounded feasible domain $\OmegaF$ of diameter $D$, and let the sites be distinct with minimum separation $d_{\min}=\min_{i\ne\ell}\|s_i-s_\ell\|>0$. Then the gradient of $\Phi$ in~\eqref{eq:dual-functional} is $L$-Lipschitz on the gauge hyperplane $H$ with
+\begin{equation}\label{eq:lipschitz-constant}
+  L\le \frac{f_{\max}\,D}{d_{\min}}.
+\end{equation}
+Consequently, gradient ascent~\eqref{eq:correct-weight-update} with constant step $\eta_t\equiv\eta\in(0,1/L)$ and the gauge projection converges to a maximizer $\omega^\star$ of $\Phi$ on $H$, and the realized masses satisfy $\mu(P_i(S,\omega^{(t)})\cap\OmegaF)\to m_i$ for every $i$. Moreover $\Phi(\omega^\star)-\Phi(\omega^{(t)})=O(1/t)$.
+\end{theorem}
+
+\begin{proof}
+Write $g_i(\omega)=\mu(P_i(S,\omega)\cap\OmegaF)$, so $\nabla\Phi=m-g(\omega)$ by Theorem~\ref{thm:gradient}; it suffices to bound the Jacobian of $g$. For $i\ne\ell$ the shared facet of $P_i$ and $P_\ell$ lies on the line $2(s_\ell-s_i)\cdot x=\|s_\ell\|^2-\|s_i\|^2+\omega_i-\omega_\ell$. Increasing $\omega_i$ by $\dd\omega_i$ translates this line towards $s_\ell$ by the normal amount $\dd\omega_i/(2\|s_\ell-s_i\|)$, sweeping a thin region of $\mu$-mass at most $f_{\max}\,\mathcal{H}^1(F_{i\ell})\,\dd\omega_i/(2\|s_\ell-s_i\|)$, where $F_{i\ell}=\partial P_i\cap\partial P_\ell\cap\OmegaF$ is the facet. Hence, off the measure-zero set of $\omega$ where the cell adjacency changes,
+\[
+  \Bigl|\frac{\partial g_i}{\partial\omega_\ell}\Bigr|
+  \le \frac{f_{\max}\,\mathcal{H}^1(F_{i\ell})}{2\,\|s_i-s_\ell\|}
+  \le \frac{f_{\max}\,D}{2\,d_{\min}}\quad(\ell\ne i),
+  \qquad
+  \frac{\partial g_i}{\partial\omega_i}=-\sum_{\ell\ne i}\frac{\partial g_i}{\partial\omega_\ell},
+\]
+using $\mathcal{H}^1(F_{i\ell})\le D$ and $\|s_i-s_\ell\|\ge d_{\min}$, and that mass conservation makes each row of the Jacobian sum to zero. The Jacobian of $g$ is therefore symmetric, diagonally dominant, and negative semidefinite, with spectral radius bounded by the maximal absolute row sum, which is at most $f_{\max}D/d_{\min}$. This is the claimed bound on $L=\|\nabla^2\Phi\|$. Since $g$ is continuous and piecewise-$C^1$ in $\omega$ with this uniform derivative bound, $\nabla\Phi$ is globally $L$-Lipschitz on $H$. The convergence and $O(1/t)$ rate are the standard guarantees for gradient ascent on a concave $C^{1,1}$ function with step $\eta<1/L$ \cite[Ch.~2]{Nesterov2018}; the limit is a maximizer, at which Theorem~\ref{thm:gradient} forces $g_i(\omega^\star)=m_i$.
+\end{proof}
+
+\begin{remark}[Empirical and graph cases]
+For the empirical measure $\mu_N$ the dual is concave but only piecewise linear, so $\Phi$ is nonsmooth and~\eqref{eq:correct-weight-update} becomes a subgradient method; convergence then holds with a diminishing step $\eta_t\to0$, $\sum_t\eta_t=\infty$. The same Lipschitz estimate, with $f_{\max}$ replaced by the local density of a mollified $\mu_N$, governs the smoothed problem. The graph update~\eqref{eq:graph-update} is the analogue for the cost $\rho_G$ and is likewise a (sub)gradient method on the concave graph dual. Section~\ref{sec:experiments} reports the observed rates.
+\end{remark}
 
 \subsection{Site optimization and centroidal structure}
 
@@ -444,7 +591,7 @@ For an empirical measure,
 \[
   s_i^* = \frac{1}{W_i}\sum_{j:x_j\in T_i}a_jx_j.
 \]
-This leads to a capacity-aware Lloyd scheme: alternate between prescribed-mass power-cell construction for fixed sites and centroid recomputation for fixed cells. In the continuous setting, stationary points are centroidal Laguerre tessellations.
+This leads to a capacity-aware Lloyd scheme \cite{Lloyd1982}: alternate between prescribed-mass power-cell construction for fixed sites and centroid recomputation for fixed cells. In the continuous setting, stationary points are centroidal Laguerre tessellations, studied for optimal transport by Bourne and Roper \cite{BourneRoper2015}.
 
 \begin{proposition}[Centroid condition]\label{prop:centroid}
 Let \(\calT\) be fixed and suppose \(0<\mu(T_i)<\infty\). The minimizer of
@@ -527,15 +674,42 @@ The decision problem of whether an empirical workload set can be split into two 
 \end{proposition}
 
 \begin{proof}
-Membership in NP is immediate: a proposed partition of the weights can be checked in polynomial time. NP-hardness follows from the classical PARTITION problem. Given positive integers \(a_1,
+Membership in NP is immediate: a proposed partition of the weights can be checked in polynomial time. NP-hardness follows from the classical \textsc{Partition} problem \cite{GareyJohnson1979}. Given positive integers \(a_1,
 \dots,a_N\), deciding whether they can be divided into two subsets with equal sum is exactly the \(K=2\) exact workload balancing problem with geometry ignored. Adding geometric constraints cannot make the general problem easier.
 \end{proof}
+
+\begin{remark}[Weak hardness]\label{rem:weak-hardness}
+\textsc{Partition} is only \emph{weakly} NP-complete: a standard dynamic program decides it in time $O(N\sum_j a_j)$, pseudo-polynomial in the magnitudes. For integer workloads of bounded magnitude---the operationally common case---exact balancing is therefore tractable, and the hardness of Proposition~\ref{prop:np-hard} bites only when weights span many orders of magnitude. This is reassuring rather than discouraging: the obstruction to exact balance is arithmetic indivisibility, quantified next, not intractable search.
+\end{remark}
 
 Therefore a research-grade algorithm should not promise exact equality for arbitrary household atoms. It should instead report an achieved imbalance and compare it against an indivisibility scale. A natural atomic scale is
 \[
   a_{\max}:=\max_{1\leq j\leq N}a_j.
 \]
-When \(a_{\max}\ll \tau\), the empirical problem approximates the continuous prescribed-mass problem well. When \(a_{\max}\) is comparable to \(\tau\), no geometric method can reliably produce small relative imbalance.
+The following theorem makes the role of $a_{\max}$ precise: it is exactly the scale of the unavoidable imbalance, and a deterministic rule attains it.
+
+\begin{theorem}[Tight indivisibility bound]\label{thm:atomic-bound}
+Let $a_1,\dots,a_N>0$ be atomic workloads with $a_{\max}=\max_j a_j$, total $M=\sum_j a_j$, and target $\tau=M/K$ for $K\ge2$ territories. Then:
+\begin{enumerate}
+  \item \emph{(Achievability.)} Assigning the atoms in any order to a currently least-loaded territory yields a partition with
+  \[
+    \mathcal{B}_\infty=\max_i\frac{|W_i-\tau|}{\tau}\le\Bigl(1-\tfrac1K\Bigr)\frac{a_{\max}}{\tau}.
+  \]
+  \item \emph{(Optimality.)} For every $K\ge2$ there is an instance on which \emph{no} assignment achieves $\mathcal{B}_\infty<\bigl(1-\tfrac1K\bigr)\,a_{\max}/\tau$. Hence the constant $1-\tfrac1K$ cannot be improved.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} Run the least-loaded rule and let $W_{\max}=\max_i W_i$, $W_{\min}=\min_i W_i$ at termination. Let territory $p$ attain $W_{\max}$ and let $w\le a_{\max}$ be the last atom placed in $p$. At the moment it was placed, $p$ was least loaded, so every territory---in particular the eventual minimizer---had load at least $W_p^{\text{before}}=W_{\max}-w$ then; since loads never decrease, $W_{\min}\ge W_{\max}-w\ge W_{\max}-a_{\max}$. Thus
+\begin{equation}\label{eq:spread}
+  W_{\max}-W_{\min}\le a_{\max}.
+\end{equation}
+Now $\tau=\frac1K\sum_iW_i\ge\frac1K\bigl(W_{\max}+(K-1)W_{\min}\bigr)=W_{\max}-\tfrac{K-1}{K}(W_{\max}-W_{\min})$, so by~\eqref{eq:spread}, $W_{\max}-\tau\le(1-\tfrac1K)(W_{\max}-W_{\min})\le(1-\tfrac1K)a_{\max}$. Symmetrically $\tau-W_{\min}\le(1-\tfrac1K)a_{\max}$. Dividing by $\tau$ gives the bound.
+
+\emph{(2)} Take $N=K+1$ atoms of equal weight $a_{\max}=1$. Then $M=K+1$ and $\tau=(K+1)/K$. Some territory must receive at least two atoms (pigeonhole), so $W_{\max}\ge2$ and $W_{\max}-\tau\ge2-\frac{K+1}{K}=\frac{K-1}{K}=(1-\tfrac1K)a_{\max}$. Hence $\mathcal{B}_\infty\ge(1-\tfrac1K)a_{\max}/\tau$ for every assignment.
+\end{proof}
+
+The achievability bound is aspatial: it ignores contiguity, so it is an upper bound on the imbalance forced by indivisibility alone and a lower bound on what any contiguous method must also respect. When \(a_{\max}\ll \tau\) the floor $(1-\tfrac1K)a_{\max}/\tau$ is negligible and the empirical problem approximates the continuous prescribed-mass problem of Theorem~\ref{thm:laguerre}; when \(a_{\max}\) is comparable to \(\tau\), Theorem~\ref{thm:atomic-bound}(2) shows that \emph{no} method, geometric or not, can drive relative imbalance below a constant fraction of $a_{\max}/\tau$. Section~\ref{sec:experiments} verifies the bound empirically (Figure~\ref{fig:atomic}).
 
 % ============================================================
 \section{Barrier Modeling and Feasible Geometry}\label{sec:barriers}
@@ -630,29 +804,37 @@ A household \(x_j\) is assigned according to the graph distance \(\rho_G(q_i,\pi
 
 \subsection{Additively weighted graph cells}
 
-To mirror the Euclidean power-weight mechanism, define an additively weighted graph distance
+The graph model is the dual theory of Section~\ref{sec:dual} with the cost
 \[
-  d_i^{G,\theta}(v):=\rho_G(q_i,v)-\theta_i.
+  c_i(x)=\rho_G(q_i,\pi(x)).
 \]
-The graph Laguerre cell is
+Concretely, define the additively weighted graph distance $d_i^{G,\theta}(v):=\rho_G(q_i,v)-\theta_i$ and the additively weighted graph cell
 \[
-  V_i^{G,\theta}:=\{v\in V:d_i^{G,\theta}(v)\leq d_\ell^{G,\theta}(v)\text{ for all }\ell\}.
+  V_i^{G,\theta}:=\{v\in V:d_i^{G,\theta}(v)\leq d_\ell^{G,\theta}(v)\text{ for all }\ell\},
 \]
-Increasing \(\theta_i\) expands the graph territory of source \(i\), analogous to increasing \(\omega_i\) in the Euclidean power model.
-
-The empirical graph workload is
+which is exactly $C_i(\theta)$ of~\eqref{eq:metric-cell} restricted to $V$. Increasing $\theta_i$ expands the graph territory of source $i$, analogous to increasing $\omega_i$ in the Euclidean model. Because Proposition~\ref{prop:dual-concavity} and Theorem~\ref{thm:gradient} were proved for an arbitrary cost, they apply here: the graph dual
+\[
+  \Phi_G(\theta)=\sum_i m_i\theta_i+\sum_{j}a_j\min_i\bigl(\rho_G(q_i,\pi(x_j))-\theta_i\bigr)
+\]
+is concave with subgradient $m_i-W_i^G(\theta)$, where the empirical graph workload is
 \[
   W_i^G(\theta)=\sum_{j:\pi(x_j)\in V_i^{G,\theta}}a_j.
 \]
-A capacity-balancing update is
-\[
-  \theta_i^{(t+1)}=\theta_i^{(t)}+\eta_t(m_i-W_i^G(\theta^{(t)})).
-\]
-This is nonsmooth because graph assignments change discretely, but it is deterministic under fixed tie-breaking.
+The capacity-balancing update is therefore the same dual ascent as in the Euclidean case,
+\begin{equation}\label{eq:graph-update}
+  \theta_i^{(t+1)}=\theta_i^{(t)}+\eta_t\bigl(m_i-W_i^G(\theta^{(t)})\bigr),
+\end{equation}
+nonsmooth because graph assignments change discretely, but deterministic under fixed tie-breaking and convergent as a subgradient method with $\eta_t\to0$, $\sum_t\eta_t=\infty$.
 
 \subsection{Capacity-aware multi-source expansion}
 
-A direct operational algorithm is simultaneous multi-source shortest-path expansion. Initially, each source \(q_i\) owns itself and has workload zero. A global priority queue stores frontier events of the form \((\text{cost},i,v)\). At each step, the smallest-cost event is popped. If vertex \(v\) is unassigned, it is assigned to territory \(i\), provided territory \(i\) is still allowed to grow. Household weights projected to \(v\) are added to \(W_i\). The frontier then relaxes neighboring edges.
+The weighted-cell construction~\eqref{eq:graph-update} is the principled, dual-based method, and is what we use in the experiments. We also describe a fast \emph{heuristic}, simultaneous multi-source shortest-path expansion, and we are careful to state how it differs.
+
+\begin{remark}[Expansion is not the weighted-cell partition]\label{rem:expansion-vs-cells}
+Hard-capacity expansion (below) assigns each vertex to the \emph{first} territory whose frontier reaches it subject to a capacity cutoff. This is in general \emph{not} the additively weighted cell partition $\{V_i^{G,\theta}\}$ for any single $\theta$: once a territory closes at its cap, later-arriving territories claim vertices that a static weighted cell would have assigned by the global $\min_i(\rho_G-\theta_i)$ rule. The two coincide only in the uncapacitated limit (all caps inactive), where both reduce to the network Voronoi diagram of Section~\ref{sec:graph}. We therefore treat expansion as a connectivity-preserving heuristic (Proposition~\ref{prop:source-connected}) and the weighted cells as the object with the optimality/convergence guarantees of Section~\ref{sec:dual}.
+\end{remark}
+
+In the expansion heuristic, each source \(q_i\) initially owns itself with workload zero. A global priority queue stores frontier events \((\text{cost},i,v)\). At each step the smallest-cost event is popped; if vertex \(v\) is unassigned it is assigned to territory \(i\) (provided $i$ may still grow), household weights at \(v\) are added to \(W_i\), and neighboring edges are relaxed.
 
 Capacity may be enforced in two ways.
 
@@ -800,7 +982,7 @@ The coefficient of variation is
 
 \subsection{Compactness metrics}
 
-The Polsby--Popper compactness score is
+The Polsby--Popper compactness score \cite{PolsbyPopper1991} is
 \[
   \operatorname{PP}(T_i)
   :=\frac{4\pi\area(T_i)}{\perim(T_i)^2}.
@@ -903,32 +1085,80 @@ Another diagnostic is the average distortion
 Regions with high distortion, high barrier density, or disconnected feasible components should trigger graph-geodesic mode or at least post-Euclidean validation.
 
 % ============================================================
-\section{Experimental Design}\label{sec:experiments}
+\section{Numerical Experiments}\label{sec:experiments}
 % ============================================================
 
-A research-grade empirical evaluation should compare at least four methods:
+We validate the theory and illustrate the qualitative regimes with a compact reference implementation. All experiments are \emph{synthetic}, seeded, and deterministic; the code (power-cell clipping, capacity balancing, the graph model, and all metrics) accompanies the paper and reproduces every figure and the table below from a single script. Two test regions are used: an \emph{open} square populated by five Gaussian household blobs ($N=1500$ unit-weight households, $K=6$), and a \emph{river} region of the same size split by an impassable band with a single bridge ($N=900$, $K=4$). Sites are seeded by deterministic weighted clustering and weights are then balanced by the dual ascent~\eqref{eq:correct-weight-update}. These experiments are illustrative rather than a field study; Section~\ref{sec:field} describes the GIS evaluation we regard as the natural next step.
 
-\begin{enumerate}
-  \item ordinary Euclidean Voronoi partitioning;
-  \item uncapacitated weighted \(k\)-means assignment;
-  \item balanced Euclidean power partitioning;
-  \item balanced graph-geodesic partitioning.
-\end{enumerate}
+\subsection{Capacity weights balance workload}
 
-Test regions should include urban grids, suburban cul-de-sacs, river-separated neighborhoods, highway-separated neighborhoods, rail-separated neighborhoods, and sparse rural areas. Each method should be evaluated on workload balance, compactness, polygon validity, polygon contiguity, graph contiguity, average travel burden, maximum travel burden, and runtime.
+Figure~\ref{fig:voronoi-power} contrasts the ordinary Voronoi partition (additive weights $\omega\equiv0$) with the balanced power cells produced by BAMLP-E on the open region. The Voronoi partition leaves a maximum relative workload imbalance of $129\%$---one cell carries more than twice its share---while the balanced power cells reach exact equality ($\mathcal{B}_\infty<10^{-3}$, here $0$ because $N/K$ is integral), at the cost of mild departures from circularity. This is Theorem~\ref{thm:laguerre} in practice: the additive weights are the Lagrange multipliers that move the bisectors until every cell carries mass $\tau$.
 
-Ablation studies should include:
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{voronoi_vs_power.pdf}
+  \caption{Open region, $K=6$. Stars are sites; points are households colored by territory; shaded polygons are the (clipped) cells. \emph{Left:} ordinary Voronoi ($\omega\equiv0$) is badly imbalanced. \emph{Right:} BAMLP-E balances workload exactly by adjusting additive weights, at a small compactness cost.}
+  \label{fig:voronoi-power}
+\end{figure}
 
-\begin{itemize}
-  \item no barrier clipping versus barrier clipping;
-  \item Euclidean distance versus graph distance;
-  \item hard capacity versus soft capacity;
-  \item fixed sites versus centroid updates;
-  \item household count weights versus heterogeneous workload weights;
-  \item polygonization method for graph territories.
-\end{itemize}
+\subsection{The balancing iteration converges}
 
-The strongest empirical claim would not be that one model dominates everywhere. Rather, the expected finding is conditional: Euclidean power diagrams are preferable in low-barrier environments, while graph-geodesic territories improve operational realism in high-barrier or poorly connected environments.
+Figure~\ref{fig:convergence} plots the maximum relative imbalance $\mathcal{B}_\infty^{(t)}$ of the dual ascent~\eqref{eq:correct-weight-update} against iteration, for three step sizes, on a denser instance ($N=3000$, $K=8$). The decay is geometric over several orders of magnitude, consistent with Theorem~\ref{thm:convergence}: for a bounded density the dual gradient is Lipschitz, and constant-step ascent with $\eta<1/L$ converges. Larger steps converge faster until they approach the stability threshold predicted by~\eqref{eq:lipschitz-constant}, after which they oscillate---exactly the behavior the explicit constant anticipates.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth]{convergence.pdf}
+  \caption{Convergence of capacity balancing (BAMLP-E) for three step sizes. Geometric decay of the maximum relative imbalance, matching Theorem~\ref{thm:convergence}.}
+  \label{fig:convergence}
+\end{figure}
+
+\subsection{Clipping can disconnect a cell}
+
+Figure~\ref{fig:barrier} realizes the failure mode of Remark~\ref{rem:expansion-vs-cells}'s Euclidean analogue: a convex power cell, after subtraction of a barrier wall, splits into two connected components. This confirms that disjointness is preserved by clipping (Proposition~\ref{prop:clipping-disjoint}) but connectedness is not, and motivates the post-clipping contiguity validation and the graph model.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\textwidth]{barrier_disconnect.pdf}
+  \caption{A convex power cell (two-site example, the larger weight expands the left cell) is split into two components by an impassable wall (hatched). Clipping preserves disjointness but not connectedness.}
+  \label{fig:barrier}
+\end{figure}
+
+\subsection{Euclidean versus graph geodesics}
+
+On the river region, Euclidean and graph-geodesic assignments disagree on $16.9\%$ of workload (Figure~\ref{fig:graph-euclid}): straight-line proximity pulls some households across the river to a site that is, on foot, far away via the single bridge, whereas BAMLP-G keeps territories on one bank. This is precisely the disagreement diagnostic of Section~\ref{sec:model-selection} and quantifies when the graph model earns its extra cost.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{graph_vs_euclid.pdf}
+  \caption{River region, $K=4$, with one bridge (white gap in the grey band). Households colored by balanced assignment under the Euclidean (left) and graph-geodesic (right) metrics. The two disagree on $16.9\%$ of workload, concentrated near the barrier.}
+  \label{fig:graph-euclid}
+\end{figure}
+
+\subsection{The indivisibility bound is tight}
+
+Figure~\ref{fig:atomic} tests Theorem~\ref{thm:atomic-bound} directly: across $1200$ random atomic instances (varying $N$, $K\in\{2,4,8\}$, and an injected heavy atom), the achieved imbalance of the least-loaded rule never exceeds its bound $(1-1/K)\,a_{\max}/\tau$, and instances of the worst-case construction sit on the line. Numerically the maximum of $\bigl(\mathcal{B}_\infty-(1-1/K)a_{\max}/\tau\bigr)$ over all instances is $0$ to machine precision, confirming both achievability and tightness.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{atomic_bound.pdf}
+  \caption{Achieved imbalance $\mathcal{B}_\infty$ of the least-loaded rule versus the indivisibility scale $a_{\max}/\tau$. Dashed lines are the bounds $(1-1/K)a_{\max}/\tau$ of Theorem~\ref{thm:atomic-bound}; every point lies on or below its line.}
+  \label{fig:atomic}
+\end{figure}
+
+\subsection{Method comparison}
+
+Table~\ref{tab:results} compares the methods on both regions, reporting normalized RMSE and maximum relative workload deviation, mean Polsby--Popper compactness, and mean Euclidean travel to the assigned site. BAMLP-E drives both workload metrics to zero on each region, with compactness comparable to or better than $k$-means and far better balance than Voronoi. On the river region BAMLP-G attains near-balance ($5\%$ maximum deviation) while respecting the barrier, which is why its mean Euclidean travel is larger: it deliberately declines short straight-line assignments that would require crossing the river. The balance--travel trade-off this exposes is the expected one.
+
+\begin{table}[H]
+  \centering
+  \input{tables/results.tex}
+  \caption{Synthetic comparison. $\mathrm{NRMSE}_W$ and $\mathrm{MaxDev}_W$ are workload-balance metrics (lower is better); mean PP is Polsby--Popper compactness (higher is better; ``--'' for the graph method, which produces no polygons here); mean travel is Euclidean distance to the assigned site. BAMLP-E balances workload exactly; BAMLP-G balances while respecting the river.}
+  \label{tab:results}
+\end{table}
+
+\subsection{Toward field validation}\label{sec:field}
+
+The experiments above are controlled synthetic benchmarks. A field-grade study on real geospatial data is the natural sequel and should, in our view, retain the four-method comparison (Voronoi, weighted $k$-means, BAMLP-E, BAMLP-G) across diverse built environments---urban grids, suburban cul-de-sacs, and river-, highway-, and rail-separated neighborhoods---scored on workload balance, compactness, polygon and graph contiguity, average and maximum travel burden, and runtime. The informative ablations are barrier clipping on/off, Euclidean versus graph distance, hard versus soft capacity, fixed versus centroidal sites, homogeneous versus heterogeneous workload weights, and choice of polygonization. We expect the finding to be conditional rather than a universal winner: Euclidean power diagrams should dominate in low-barrier environments, and graph-geodesic territories should improve operational realism where barriers or poor connectivity make straight-line distance misleading---a hypothesis the synthetic river experiment already supports.
 
 % ============================================================
 \section{Limitations and Open Mathematical Questions}\label{sec:open}
@@ -936,7 +1166,7 @@ The strongest empirical claim would not be that one model dominates everywhere. 
 
 Several mathematical and computational questions remain open in the applied setting.
 
-First, empirical atomic workload prevents universal exact balancing. The continuous semi-discrete theory gives prescribed masses under regularity, but operational households are discrete. Quantifying the best possible imbalance under spatial contiguity constraints is a difficult combinatorial-geometric problem.
+First, empirical atomic workload prevents universal exact balancing. Theorem~\ref{thm:atomic-bound} settles the \emph{aspatial} question: the indivisibility floor is exactly $(1-1/K)\,a_{\max}/\tau$. The corresponding question \emph{under spatial contiguity}---the smallest imbalance achievable by a partition into connected territories---remains a difficult combinatorial-geometric problem; our bound is a lower bound for it, but the contiguity-constrained optimum and a matching constructive algorithm are open.
 
 Second, barrier clipping preserves disjointness but not connectedness. A complete theory of capacity-constrained power diagrams under obstacle-avoiding geodesic distance would be more faithful to the application, but such cells are no longer simple convex polygons.
 
@@ -950,9 +1180,9 @@ Finally, the hybrid Euclidean/graph decision rule can itself be learned or optim
 \section{Conclusion}\label{sec:conclusion}
 % ============================================================
 
-This manuscript introduces Barrier-Aware Metric-Laguerre Partitioning (BAMLP) as a named algorithmic framework for automated turf generation. The Euclidean specialization, BAMLP-E, shows that prescribed-workload territories naturally lead to power diagrams and a semi-discrete optimal-transport dual. The graph-geodesic specialization, BAMLP-G, replaces straight-line distance with pedestrian shortest-path distance, allowing territories to reflect operational walkability in the presence of barriers. The empirical household setting introduces indivisibility and computational hardness, so the correct practical target is not universal exact equality but deterministic construction with explicit imbalance, compactness, contiguity, and travel diagnostics.
+This manuscript develops Barrier-Aware Metric-Laguerre Partitioning (BAMLP) as a framework for balanced territorial design, parameterized by a distance and a workload measure. We organized the capacity dual---concavity, gauge invariance, gradient, and existence/uniqueness of the weights---once for an arbitrary cost, so that the Euclidean power model (BAMLP-E) and the graph-geodesic model (BAMLP-G) are corollaries, and we repaired the logical dependency between the gradient identity and the prescribed-mass characterization. Beyond assembling the classical pieces, we contributed two quantitative results: a tight bound $(1-1/K)\,a_{\max}/\tau$ on the imbalance forced by household indivisibility, complementing the (weak) NP-hardness of exact balancing; and a convergence guarantee for the capacity-balancing iteration with an explicit Lipschitz constant $f_{\max}D/d_{\min}$ for the dual gradient. A deterministic reference implementation reproduces every figure and validates both results.
 
-The resulting framework is mathematically interpretable and operationally useful. It separates the problem into four coupled layers: workload measure, distance geometry, barrier feasibility, and polygonal representation. This separation makes the system inspectable, extensible, and suitable for rigorous empirical validation.
+The resulting framework is mathematically interpretable and operationally useful. It separates the problem into four coupled layers---workload measure, distance geometry, barrier feasibility, and polygonal representation---which makes the system inspectable, extensible, and suitable for the field validation outlined in Section~\ref{sec:field}.
 
 % ============================================================
 \appendix
@@ -1024,25 +1254,85 @@ F. Aurenhammer, F. Hoffmann, and B. Aronov.
 Minkowski-type theorems and least-squares clustering.
 \emph{Algorithmica}, 20:61--76, 1998.
 
+\bibitem{BourneRoper2015}
+D. P. Bourne and S. M. Roper.
+Centroidal power diagrams, Lloyd's algorithm, and applications to optimal location problems.
+\emph{SIAM Journal on Numerical Analysis}, 53(6):2545--2569, 2015.
+
 \bibitem{Brenier1991}
 Y. Brenier.
 Polar factorization and monotone rearrangement of vector-valued functions.
 \emph{Communications on Pure and Applied Mathematics}, 44(4):375--417, 1991.
+
+\bibitem{DeGoes2012}
+F. de Goes, K. Breeden, V. Ostromoukhov, and M. Desbrun.
+Blue noise through optimal transport.
+\emph{ACM Transactions on Graphics}, 31(6):171:1--171:11, 2012.
 
 \bibitem{Erwig2000}
 M. Erwig.
 The graph Voronoi diagram with applications.
 \emph{Networks}, 36(3):156--163, 2000.
 
+\bibitem{GareyJohnson1979}
+M. R. Garey and D. S. Johnson.
+\emph{Computers and Intractability: A Guide to the Theory of NP-Completeness}.
+W. H. Freeman, 1979.
+
+\bibitem{Graham1969}
+R. L. Graham.
+Bounds on multiprocessing timing anomalies.
+\emph{SIAM Journal on Applied Mathematics}, 17(2):416--429, 1969.
+
+\bibitem{Gromov2007}
+M. Gromov.
+\emph{Metric Structures for Riemannian and Non-Riemannian Spaces}.
+Birkh\"auser, 2007.
+
+\bibitem{Hess1965}
+S. W. Hess, J. B. Weaver, H. J. Siegfeldt, J. N. Whelan, and P. A. Zitlau.
+Nonpartisan political redistricting by computer.
+\emph{Operations Research}, 13(6):998--1006, 1965.
+
+\bibitem{KalcsicsSchroeder2019}
+J. Kalcsics and M. Schr\"oder.
+Towards a unified territory design approach: applications, algorithms and GIS integration.
+\emph{TOP}, 27(3):349--421, 2019.
+
+\bibitem{KitagawaMerigotThibert2019}
+J. Kitagawa, Q. M\'{e}rigot, and B. Thibert.
+Convergence of a Newton algorithm for semi-discrete optimal transport.
+\emph{Journal of the European Mathematical Society}, 21(9):2603--2651, 2019.
+
+\bibitem{Levy2015}
+B. L\'{e}vy.
+A numerical algorithm for $L_2$ semi-discrete optimal transport in 3D.
+\emph{ESAIM: Mathematical Modelling and Numerical Analysis}, 49(6):1693--1715, 2015.
+
+\bibitem{Lloyd1982}
+S. P. Lloyd.
+Least squares quantization in PCM.
+\emph{IEEE Transactions on Information Theory}, 28(2):129--137, 1982.
+
 \bibitem{Merigot2011}
 Q. M\'{e}rigot.
 A multiscale approach to optimal transport.
 \emph{Computer Graphics Forum}, 30(5):1583--1592, 2011.
 
+\bibitem{Nesterov2018}
+Y. Nesterov.
+\emph{Lectures on Convex Optimization}.
+Springer, second edition, 2018.
+
 \bibitem{Okabe2000}
 A. Okabe, B. Boots, K. Sugihara, and S. N. Chiu.
 \emph{Spatial Tessellations: Concepts and Applications of Voronoi Diagrams}.
 Wiley, second edition, 2000.
+
+\bibitem{RiccaScozzariSimeone2013}
+F. Ricca, A. Scozzari, and B. Simeone.
+Political districting: from classical models to recent approaches.
+\emph{Annals of Operations Research}, 204(1):271--299, 2013.
 
 \bibitem{PolsbyPopper1991}
 D. Polsby and R. Popper.
