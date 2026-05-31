@@ -1,0 +1,1069 @@
+\documentclass[11pt]{article}
+
+% PACKAGES
+% Core packages
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[
+	a4paper,
+	margin=1.5in,
+]{geometry}
+\usepackage{amsmath}                                    % For advanced math commands, does not load fonts
+\usepackage{amsthm}                                     % For theorem environments, works well with other packages
+\usepackage{charter}                                    % Sets Charter as the text font
+\usepackage{amssymb}                                    % For additional math symbols
+\usepackage[
+	charter,
+	uprightGreek,
+	varg,
+	upint
+]{newtxmath}                                           % Sets charter-style newtxmath as the math font
+\usepackage{graphicx}                                   % For including images
+\usepackage{hyperref}                                   % For hyperlinks
+\usepackage{multicol}                                   % For multiple column text
+\usepackage{titlesec}                                   % For section title formatting
+\usepackage{xcolor}                                     % For colors in text and tables
+\usepackage{mdframed}                                   % For custom framed boxes
+\usepackage{tcolorbox}                                  % For colored boxes, compatible with mdframed
+\usepackage{centernot}                                  % For negated symbols like \centernot{\in}
+\usepackage{scalerel}                                   % For scalable symbols
+\usepackage{relsize}                                    % For relative font sizing
+\usepackage[T1]{fontenc}                                % T1 encoding for better font rendering
+\usepackage{enumitem}                                   % For custom lists
+\usepackage{nicefrac}                                   % For slanted fractions
+\usepackage{ulem}                                       % For underline and strikeout text
+\usepackage{booktabs}                                   % For better table formatting
+\usepackage{float}                                      % For better figure placement
+\usepackage{makecell}
+\usepackage{forest}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black
+}
+
+\setlist[itemize]{topsep=2pt,itemsep=2pt,parsep=0pt}
+\setlist[enumerate]{topsep=2pt,itemsep=2pt,parsep=0pt}
+
+% ---------- theorem environments ----------
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+% ---------- macros ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Borel}{\mathcal{B}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calV}{\mathcal{V}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\perim}{\operatorname{perim}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\card}{\operatorname{card}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\OmegaF}{\Omega_{\!F}}
+
+\title{
+  \textsc{Barrier-Aware Metric-Laguerre Partitioning (BAMLP)} \\[12pt]
+  \normalsize A Metric-Measure Algorithm for Balanced Territorial Design
+}
+
+\author{Brandon Belna}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We introduce Barrier-Aware Metric-Laguerre Partitioning (BAMLP), a deterministic metric-measure algorithm for constructing balanced, contiguous, operationally usable geographic territories. BAMLP treats household workload as a finite measure on a feasible geographic domain and constructs territories as additively weighted Voronoi-Laguerre cells over an application-dependent metric space. In squared Euclidean space, BAMLP reduces to a power-diagram method with a semi-discrete optimal-transport dual; additive cell weights act as Lagrange multipliers for prescribed territory masses. On a pedestrian network, BAMLP becomes an additively weighted graph-geodesic partitioning method driven by multi-source shortest-path expansion. Physical barriers are represented either as exclusions from the feasible domain or as modifications of the underlying metric. This paper develops BAMLP as a unified mathematical framework, including its metric-measure formulation, Euclidean Laguerre specialization, graph-geodesic specialization, capacity-balancing dynamics, atomic indivisibility limits, stability under assignment margins, computational complexity, and validation metrics for workload balance, compactness, contiguity, and travel burden.
+\end{abstract}
+
+\noindent\textbf{Keywords:} metric-measure spaces; spatial partitioning; power diagrams; Laguerre diagrams; semi-discrete optimal transport; additively weighted Voronoi diagrams; graph-geodesic distance; GIS; walkability; territorial design.
+
+\tableofcontents
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+Many field operations require the division of a geographic region into smaller territories. Examples include canvassing, field inspection, local outreach, residential service routing, and neighborhood-scale operational planning. A territory is useful only if it satisfies several conflicting requirements. It should contain approximately the desired workload, remain spatially contiguous, avoid impractical crossings through physical barriers, and represent a manageable travel burden for a human operator moving through the built environment.
+
+This paper studies the mathematical version of that problem through a single named algorithm: Barrier-Aware Metric-Laguerre Partitioning, abbreviated BAMLP. The algorithm is based on a metric-measure view of territorial design. Household workload is modeled as a finite measure, geography supplies a feasible domain, and operational movement supplies a metric. BAMLP then constructs territories as capacity-balanced, additively weighted metric cells. In Euclidean space these cells are classical Laguerre, or power, cells. On a pedestrian graph they are additively weighted graph Voronoi cells. In both cases, the additive weights control territory mass.
+
+The mathematical difficulty is that no single classical partition model captures all operational constraints. Ordinary Voronoi diagrams produce stable and visually simple cells, but they do not balance workload. Capacitated clustering balances workload, but it does not automatically produce polygonal territories. Graph partitioning can respect walking connectivity, but it does not automatically produce clean planar regions. Barrier clipping can enforce geographic exclusions, but it may disconnect otherwise valid cells. The proposed framework treats these issues as coupled but separable mathematical structures.
+
+The first specialization, BAMLP-E, is Euclidean and continuous. Territory cells are induced by a power diagram, also called a Laguerre diagram. The additive cell weights act as Lagrange multipliers for prescribed territory masses. This gives a direct link to semi-discrete optimal transport: the source measure is continuous or empirical over the geographic domain, while the target measure is supported on finitely many territory sites. The resulting cells are convex before clipping and computationally efficient to update.
+
+The second specialization, BAMLP-G, is graph-geodesic. A pedestrian-accessible graph is built from geospatial data. Household locations are projected to graph nodes or graph edges, and territory growth proceeds by simultaneous shortest-path expansion. This model is better suited to regions in which Euclidean distance fails to represent actual walk effort because of rivers, highways, rail lines, disconnected street grids, or missing pedestrian access.
+
+The paper is organized as follows. Section~\ref{sec:objects} defines the geographic, measure-theoretic, and graph-theoretic objects. Section~\ref{sec:problem} states the balanced partitioning problem. Section~\ref{sec:euclidean} develops the Euclidean power-diagram model and its semi-discrete transport dual. Section~\ref{sec:discrete} discusses atomic workload and unavoidable indivisibility. Section~\ref{sec:barriers} formalizes barrier modeling. Section~\ref{sec:graph} develops the walkability model. Section~\ref{sec:stability} gives stability and determinism results. Section~\ref{sec:metrics} defines validation metrics. Section~\ref{sec:complexity} studies computational complexity. Section~\ref{sec:experiments} proposes an empirical research design.
+
+% ============================================================
+\section{Mathematical Objects}\label{sec:objects}
+% ============================================================
+
+\subsection{Geographic domain}
+
+Let \(R \subset \R^2\) be a compact service region with nonempty interior. In implementation, \(R\) is obtained by constructing a padded boundary around the observed household geometry, optionally intersected with an administrative or user-specified boundary. Let \(B \subset R\) denote the union of excluded barrier geometries. The feasible planar domain is
+\[
+  \OmegaF := R \setminus B.
+\]
+The subscript \(F\) emphasizes feasibility. We allow \(\OmegaF\) to be nonconvex and, in difficult cases, disconnected.
+
+\begin{assumption}[Regular feasible domain]\label{ass:regular-domain}
+Unless otherwise stated, \(R\) is compact and polygonal, \(B\) is a finite union of compact polygonal sets, and \(\OmegaF = R\setminus B\) is Borel measurable with finite positive Lebesgue measure.
+\end{assumption}
+
+The polygonal assumption is not mathematically essential, but it matches GIS implementation. It also makes area, perimeter, clipping, and topology validation algorithmically explicit.
+
+\subsection{Household workload as an empirical measure}
+
+Let
+\[
+  X = \{x_1,\dots,x_N\} \subset \OmegaF
+\]
+be household locations in a projected metric coordinate system. Each household has workload weight
+\[
+  a_j \geq 0.
+\]
+The empirical workload measure is
+\[
+  \mu_N := \sum_{j=1}^{N} a_j \delta_{x_j},
+\]
+where \(\delta_x\) is the Dirac measure at \(x\). The total workload is
+\[
+  M := \mu_N(\OmegaF) = \sum_{j=1}^{N} a_j.
+\]
+If there are \(K\) territories, the equal-workload target is
+\[
+  \tau := \frac{M}{K}.
+\]
+
+The empirical formulation is operationally faithful: households are indivisible workload atoms. For theoretical derivations, it is useful to introduce a continuous relaxation.
+
+\begin{definition}[Continuous workload relaxation]
+A continuous workload relaxation of \(\mu_N\) is a finite Borel measure \(\mu\) on \(\OmegaF\) satisfying \(\mu(\OmegaF)=M\). Frequently \(\mu\) is assumed absolutely continuous with respect to two-dimensional Lebesgue measure, written \(\mu = f(x)\dd x\), where \(f\geq 0\) is a workload density.
+\end{definition}
+
+The continuous measure \(\mu\) supports differentiable duality arguments. The empirical measure \(\mu_N\) is the actual object used for household assignment.
+
+\subsection{Territorial partitions}
+
+\begin{definition}[Territorial partition]
+A \(K\)-territory partition of \(\OmegaF\) is a collection
+\[
+  \calT = \{T_1,\dots,T_K\}
+\]
+of Borel sets \(T_i \subset \OmegaF\) such that
+\[
+  T_i \cap T_\ell = \varnothing \quad \text{for } i\neq \ell,
+\]
+and
+\[
+  \mu\!\left(\OmegaF \setminus \bigcup_{i=1}^{K} T_i\right)=0.
+\]
+If coverage is required geometrically, Lebesgue measure can replace \(\mu\) in the preceding condition.
+\end{definition}
+
+The workload of territory \(i\) is
+\[
+  W_i(\calT) := \mu(T_i).
+\]
+For the empirical workload measure,
+\[
+  W_i(\calT) = \sum_{j:x_j\in T_i} a_j.
+\]
+
+\begin{definition}[Balanced partition]
+Given tolerance \(\eps\geq 0\), a partition \(\calT\) is \(\eps\)-balanced if
+\[
+  |W_i(\calT)-\tau|\leq \eps \qquad \text{for all } i=1,\dots,K.
+\]
+\end{definition}
+
+A normalized quadratic imbalance functional is
+\[
+  \mathcal{B}(\calT)
+  := \frac{1}{\tau^2}\sum_{i=1}^{K}\bigl(W_i(\calT)-\tau\bigr)^2.
+\]
+The maximum relative imbalance is
+\[
+  \mathcal{B}_\infty(\calT)
+  := \max_{1\leq i\leq K}\frac{|W_i(\calT)-\tau|}{\tau}.
+\]
+
+% ============================================================
+\section{Variational Problem Statement}\label{sec:problem}
+% ============================================================
+
+A complete territorial design problem can be expressed as a constrained variational problem. Let \(c_i(x)\) denote the cost of assigning location \(x\) to territory \(i\). In the Euclidean model,
+\[
+  c_i(x)=\|x-s_i\|^2,
+\]
+where \(s_i\in\R^2\) is a territory site. In the graph-geodesic model,
+\[
+  c_i(x)=\rho_G(q_i,\pi(x)),
+\]
+where \(q_i\) is a source node, \(\pi(x)\) is the projection of \(x\) to the pedestrian graph, and \(\rho_G\) is shortest-path distance.
+
+The idealized partition problem is
+\begin{equation}\label{eq:master-objective}
+\begin{aligned}
+  \min_{\calT}\quad
+  &\sum_{i=1}^{K}\int_{T_i} c_i(x)\dd\mu(x)
+    + \lambda_B\sum_{i=1}^{K}\bigl(\mu(T_i)-\tau\bigr)^2 \\
+  &\quad + \lambda_P\sum_{i=1}^{K}\perim(T_i;\OmegaF)
+    + \lambda_C\sum_{i=1}^{K}\mathsf{CompPenalty}(T_i) \\
+  \text{subject to}\quad
+  &\calT \text{ is a partition of } \OmegaF,\\
+  &T_i \text{ is operationally contiguous},\qquad i=1,\dots,K.
+\end{aligned}
+\end{equation}
+Here \(\perim(T_i;\OmegaF)\) denotes relative perimeter in \(\OmegaF\). The compactness penalty can be chosen in several ways, such as an inverse Polsby--Popper score, moment of inertia around the site, or excess perimeter.
+
+The master problem is useful as a conceptual target, but direct global optimization is usually not practical. The paper therefore studies two constructive reductions:
+
+\begin{enumerate}
+  \item a \emph{capacity-constrained Euclidean reduction}, whose cells are power cells under suitable regularity; and
+  \item a \emph{capacity-aware graph-geodesic reduction}, whose territories are connected subgraphs expanded from multiple sources.
+\end{enumerate}
+
+% ============================================================
+\section{The BAMLP Algorithm on a Metric-Measure Space}\label{sec:bamlp}
+% ============================================================
+
+The central algorithm of this paper is Barrier-Aware Metric-Laguerre Partitioning, abbreviated BAMLP. The name is literal. Barrier-aware refers to feasible-domain restriction and obstacle-sensitive movement. Metric refers to the fact that assignment is performed in a chosen operational metric space rather than necessarily in straight-line Euclidean geometry. Laguerre refers to additive site weights, the same capacity mechanism that produces power cells in squared Euclidean space. Partitioning refers to the construction of disjoint territories covering the feasible domain or the support of the workload measure.
+
+Abstractly, BAMLP starts with a metric space, a finite workload measure, territory generators, and target masses. It then forms additively weighted metric cells by assigning each workload atom to the generator minimizing operational distance minus an additive capacity weight. If a territory has too little workload, its additive weight is increased, expanding the cell. If it has too much workload, its additive weight is decreased, contracting the cell. This is the Metric-Laguerre principle.
+
+\medskip
+\noindent\textbf{Algorithm 1: Barrier-Aware Metric-Laguerre Partitioning (BAMLP).}
+
+\begin{enumerate}
+  \item Choose an operational metric: squared Euclidean distance for BAMLP-E, graph-geodesic distance for BAMLP-G, or another movement cost.
+  \item Build the feasible domain by removing excluded barrier geometry from the service region.
+  \item Represent workload as a finite measure, usually the weighted empirical household measure.
+  \item Choose territory generators and target workloads.
+  \item Initialize additive capacity weights.
+  \item Assign each household to the generator minimizing distance minus capacity weight.
+  \item Compute territory workloads.
+  \item Increase the weights of underloaded territories and decrease the weights of overloaded territories.
+  \item Normalize additive weights, since common shifts do not affect assignments.
+  \item Optionally update generators by centroid, medoid, or graph-center rules.
+  \item Clip or polygonize territories against the feasible domain.
+  \item Validate workload balance, contiguity, compactness, barrier compliance, and travel burden.
+\end{enumerate}
+
+BAMLP is therefore not merely a Euclidean turfing heuristic. It is a metric-measure partitioning template. BAMLP-E is the squared-Euclidean Laguerre specialization. BAMLP-G is the graph-geodesic specialization.
+
+% ============================================================
+\section{BAMLP-E: Euclidean Power Diagrams and Semi-Discrete Transport}\label{sec:euclidean}
+% ============================================================
+
+\subsection{Power distance and Laguerre cells}
+
+Let \(S=(s_1,
+\dots,s_K)\in(\R^2)^K\) be distinct sites and let \(\omega=(\omega_1,\dots,\omega_K)\in\R^K\) be additive power weights. The power distance from \(x\) to site \(i\) is
+\[
+  d_i^\omega(x):=\|x-s_i\|^2-\omega_i.
+\]
+The associated power cell is
+\begin{equation}\label{eq:power-cell}
+  P_i(S,\omega):=\left\{x\in\R^2:
+  \|x-s_i\|^2-\omega_i\leq \|x-s_\ell\|^2-\omega_\ell
+  \text{ for all }\ell\right\}.
+\end{equation}
+The feasible clipped cell is
+\[
+  T_i(S,\omega):=P_i(S,\omega)\cap\OmegaF.
+\]
+
+\begin{proposition}[Power cells are convex before clipping]\label{prop:convex-power}
+For fixed distinct sites \(S\) and weights \(\omega\), each unclipped power cell \(P_i(S,\omega)\) is a closed convex polygon, possibly empty or unbounded.
+\end{proposition}
+
+\begin{proof}
+For each pair \((i,\ell)\), the inequality defining the side of the bisector assigned to \(i\) is
+\[
+  \|x-s_i\|^2-\omega_i\leq \|x-s_\ell\|^2-\omega_\ell.
+\]
+Expanding and canceling \(\|x\|^2\) gives the linear inequality
+\[
+  2(s_\ell-s_i)\cdot x
+  \leq \|s_\ell\|^2-\|s_i\|^2+\omega_i-\omega_\ell.
+\]
+Thus \(P_i\) is an intersection of finitely many closed half-planes. Such an intersection is closed and convex.
+\end{proof}
+
+Clipping by \(\OmegaF\) enforces the service boundary and barriers. Clipping can destroy convexity and, if \(\OmegaF\) is disconnected or strongly nonconvex, can also disconnect a cell. This motivates the graph-contiguity checks in later sections.
+
+\subsection{Prescribed-mass cells}
+
+Suppose for the moment that \(\mu\) is a continuous workload measure on \(\OmegaF\). We want weights \(\omega\) such that
+\[
+  \mu(T_i(S,\omega)) = m_i,
+  \qquad i=1,\dots,K,
+\]
+where \(m_i>0\) and \(\sum_i m_i=M\). In the equal-workload case, \(m_i=\tau\).
+
+The core fact is that capacity constraints enter the Euclidean assignment problem as additive power weights.
+
+\begin{theorem}[Capacity constraints induce Laguerre cells]\label{thm:laguerre}
+Let \(\mu\) be absolutely continuous with respect to Lebesgue measure on \(\OmegaF\). Fix distinct sites \(s_1,\dots,s_K\) and target masses \(m_i>0\) satisfying \(\sum_i m_i=\mu(\OmegaF)\). Consider the constrained problem
+\begin{equation}\label{eq:cap-constrained-euclidean}
+  \min_{\{A_i\}} \sum_{i=1}^{K}\int_{A_i}\|x-s_i\|^2\dd\mu(x)
+\end{equation}
+subject to \(\{A_i\}\) being a measurable partition of \(\OmegaF\) and
+\[
+  \mu(A_i)=m_i,
+  \qquad i=1,\dots,K.
+\]
+If a Lagrange multiplier vector \(\omega\in\R^K\) exists for the mass constraints, then an optimal partition is given, up to \(\mu\)-null sets, by clipped power cells
+\[
+  A_i = P_i(S,\omega)\cap\OmegaF.
+\]
+\end{theorem}
+
+\begin{proof}
+Introduce multipliers \(\lambda_i\) for the constraints \(\mu(A_i)=m_i\). The Lagrangian is
+\[
+  \mathcal{L}(\{A_i\},\lambda)
+  = \sum_{i=1}^{K}\int_{A_i}\|x-s_i\|^2\dd\mu(x)
+    + \sum_{i=1}^{K}\lambda_i\bigl(m_i-\mu(A_i)\bigr).
+\]
+Ignoring the constant \(\sum_i\lambda_i m_i\), the integrand for assigning a point \(x\) to cell \(i\) is
+\[
+  \|x-s_i\|^2-\lambda_i.
+\]
+Thus, for fixed multipliers, pointwise minimization assigns \(x\) to an index minimizing \(\|x-s_i\|^2-\lambda_i\). Setting \(\omega_i=\lambda_i\) gives precisely the Laguerre cells in \eqref{eq:power-cell}. Since \(\mu\) is absolutely continuous, ties lie on finitely many line segments and have \(\mu\)-measure zero under nondegeneracy.
+\end{proof}
+
+\subsection{Dual formulation}
+
+Define the semi-discrete dual functional
+\begin{equation}\label{eq:dual-functional}
+  \Phi(\omega)
+  := \sum_{i=1}^{K}m_i\omega_i
+     + \int_{\OmegaF}\min_{1\leq i\leq K}\bigl(\|x-s_i\|^2-\omega_i\bigr)\dd\mu(x).
+\end{equation}
+
+\begin{proposition}[Concavity and invariance]\label{prop:dual-concavity}
+The functional \(\Phi:\R^K\to\R\) is concave. Moreover,
+\[
+  \Phi(\omega+c\mathbf{1})=\Phi(\omega)
+\]
+for every constant \(c\in\R\), where \(\mathbf{1}=(1,\dots,1)\).
+\end{proposition}
+
+\begin{proof}
+For fixed \(x\), the map
+\[
+  \omega\mapsto \min_i\bigl(\|x-s_i\|^2-\omega_i\bigr)
+\]
+is the pointwise minimum of affine functions of \(\omega\), hence concave. Adding the linear term \(\sum_i m_i\omega_i\) preserves concavity. For constant shifts,
+\[
+\begin{aligned}
+  \Phi(\omega+c\mathbf{1})
+  &= \sum_i m_i(\omega_i+c)
+     + \int_{\OmegaF}\min_i(\|x-s_i\|^2-\omega_i-c)\dd\mu(x)\\
+  &= \sum_i m_i\omega_i + c\sum_i m_i
+     + \int_{\OmegaF}\min_i(\|x-s_i\|^2-\omega_i)\dd\mu(x) - c\mu(\OmegaF).
+\end{aligned}
+\]
+Since \(
+\sum_i m_i=\mu(\OmegaF)
+\), the constant terms cancel.
+\end{proof}
+
+Because of the constant-shift invariance, one may impose a gauge condition such as
+\[
+  \sum_{i=1}^{K}\omega_i=0.
+\]
+
+\begin{theorem}[Dual gradient equals mass residual]\label{thm:gradient}
+Assume \(\mu\) is absolutely continuous and no positive \(\mu\)-mass lies on a power boundary. Then \(\Phi\) is differentiable at \(\omega\), and
+\[
+  \frac{\partial \Phi}{\partial \omega_i}(\omega)
+  = m_i-\mu\bigl(P_i(S,\omega)\cap\OmegaF\bigr).
+\]
+Consequently, any differentiable maximizer of \(\Phi\) satisfies the prescribed-mass equations
+\[
+  \mu\bigl(P_i(S,\omega)\cap\OmegaF\bigr)=m_i,
+  \qquad i=1,
+\dots,K.
+\]
+\end{theorem}
+
+\begin{proof}
+Under the no-boundary-mass assumption, an infinitesimal perturbation of \(\omega_i\) changes the integrand only on the cell currently assigned to \(i\), up to a null set. Differentiating \eqref{eq:dual-functional} gives
+\[
+  \frac{\partial}{\partial \omega_i}\sum_{\ell=1}^{K}m_\ell\omega_\ell=m_i,
+\]
+and
+\[
+  \frac{\partial}{\partial \omega_i}
+  \int_{\OmegaF}\min_\ell(\|x-s_\ell\|^2-\omega_\ell)\dd\mu(x)
+  = -\mu(P_i(S,\omega)\cap\OmegaF).
+\]
+Combining the two identities proves the result.
+\end{proof}
+
+The gradient formula gives the correct sign for numerical balancing. If a cell has too little mass, its weight should increase, because increasing \(\omega_i\) decreases \(d_i^\omega(x)\) and expands the cell. Thus a stabilizing first-order update is
+\begin{equation}\label{eq:correct-weight-update}
+  \omega_i^{(t+1)}
+  = \omega_i^{(t)} + \eta_t\bigl(m_i-W_i^{(t)}\bigr),
+\end{equation}
+followed by a gauge normalization such as subtracting the mean of the weights.
+
+\subsection{Site optimization and centroidal structure}
+
+For fixed cells \(T_i\), the Euclidean transport component is
+\[
+  \sum_{i=1}^{K}\int_{T_i}\|x-s_i\|^2\dd\mu(x).
+\]
+If \(\mu(T_i)>0\), the minimizing site is the cell centroid
+\[
+  s_i^* = \frac{1}{\mu(T_i)}\int_{T_i}x\dd\mu(x).
+\]
+For an empirical measure,
+\[
+  s_i^* = \frac{1}{W_i}\sum_{j:x_j\in T_i}a_jx_j.
+\]
+This leads to a capacity-aware Lloyd scheme: alternate between prescribed-mass power-cell construction for fixed sites and centroid recomputation for fixed cells. In the continuous setting, stationary points are centroidal Laguerre tessellations.
+
+\begin{proposition}[Centroid condition]\label{prop:centroid}
+Let \(\calT\) be fixed and suppose \(0<\mu(T_i)<\infty\). The minimizer of
+\[
+  s\mapsto \int_{T_i}\|x-s\|^2\dd\mu(x)
+\]
+over \(s\in\R^2\) is the \(\mu\)-centroid of \(T_i\).
+\end{proposition}
+
+\begin{proof}
+Expanding the square,
+\[
+  \int_{T_i}\|x-s\|^2\dd\mu(x)
+  = \int_{T_i}\|x\|^2\dd\mu(x)-2s\cdot\int_{T_i}x\dd\mu(x)+\|s\|^2\mu(T_i).
+\]
+Differentiating with respect to \(s\) and setting the gradient to zero yields
+\[
+  -2\int_{T_i}x\dd\mu(x)+2s\mu(T_i)=0.
+\]
+Solving gives the stated centroid.
+\end{proof}
+
+\subsection{Euclidean algorithm}
+
+For empirical data, the following deterministic algorithm is the practical Euclidean construction.
+
+\medskip
+\noindent\textbf{Algorithm 2: BAMLP-E, the Euclidean Metric-Laguerre specialization.}
+
+\begin{enumerate}
+  \item Project all coordinates into a metric coordinate reference system.
+  \item Build the feasible domain \(\OmegaF=R\setminus B\).
+  \item Choose \(K\) or choose a maximum target workload and set \(K=\lceil M/\tau_{\max}\rceil\).
+  \item Initialize sites \(s_1,
+\dots,s_K\) by deterministic weighted clustering.
+  \item Set \(m_i=M/K\) for equal territories, or specify nonuniform capacities \(m_i\).
+  \item Initialize \(\omega_i=0\) for all \(i\).
+  \item Repeat until convergence:
+  \begin{enumerate}
+    \item assign each household \(x_j\) to an index minimizing \(\|x_j-s_i\|^2-\omega_i\);
+    \item compute empirical workloads \(W_i=\sum_{j:z_j=i}a_j\);
+    \item update \(\omega_i\leftarrow \omega_i+\eta_t(m_i-W_i)\);
+    \item normalize \(\omega\leftarrow \omega-\bar\omega\mathbf{1}\);
+    \item optionally recompute sites as weighted centroids.
+  \end{enumerate}
+  \item Construct power cells, clip cells to \(\OmegaF\), validate geometry, and compute diagnostics.
+\end{enumerate}
+
+The deterministic choices are the fixed site-initialization seed, fixed tie-breaking order, fixed projection rule, and fixed geometry-cleanup tolerances.
+
+% ============================================================
+\section{Discrete Atomic Workload and Indivisibility}\label{sec:discrete}
+% ============================================================
+
+The continuous theory explains why power diagrams are the correct geometry for prescribed-mass Euclidean cells. Real households, however, are atoms. If one household has weight \(a_j>0\), it cannot be split across territories unless the implementation permits fractional assignment, which is usually operationally invalid.
+
+\begin{definition}[Atomic exact balance]
+For empirical workload \(\mu_N=\sum_{j=1}^{N}a_j\delta_{x_j}\), exact equal balance is possible if there exists a partition \(I_1,
+\dots,I_K\) of the index set \(\{1,
+\dots,N\}\) such that
+\[
+  \sum_{j\in I_i}a_j=\tau
+  \qquad \text{for all } i=1,
+\dots,K.
+\]
+\end{definition}
+
+This condition is arithmetic before it is geometric. Even if geometry is ignored, exact balancing may fail.
+
+\begin{proposition}[Exact atomic balance can be impossible]\label{prop:atomic-impossible}
+There exist empirical workload measures for which no exactly balanced \(K\)-territory assignment exists.
+\end{proposition}
+
+\begin{proof}
+Let \(K=2\) and weights be \(a_1=a_2=a_3=1\). Then total workload is \(M=3\), so \(\tau=3/2\). Each territory workload must be an integer, because it is a sum of unit atoms. No integer equals \(3/2\). Thus exact balance is impossible.
+\end{proof}
+
+\begin{proposition}[Hardness of exact atomic balancing]\label{prop:np-hard}
+The decision problem of whether an empirical workload set can be split into two exactly equal workloads is NP-complete. Consequently, exact atomic territory balancing is NP-hard even before imposing geometric contiguity.
+\end{proposition}
+
+\begin{proof}
+Membership in NP is immediate: a proposed partition of the weights can be checked in polynomial time. NP-hardness follows from the classical PARTITION problem. Given positive integers \(a_1,
+\dots,a_N\), deciding whether they can be divided into two subsets with equal sum is exactly the \(K=2\) exact workload balancing problem with geometry ignored. Adding geometric constraints cannot make the general problem easier.
+\end{proof}
+
+Therefore a research-grade algorithm should not promise exact equality for arbitrary household atoms. It should instead report an achieved imbalance and compare it against an indivisibility scale. A natural atomic scale is
+\[
+  a_{\max}:=\max_{1\leq j\leq N}a_j.
+\]
+When \(a_{\max}\ll \tau\), the empirical problem approximates the continuous prescribed-mass problem well. When \(a_{\max}\) is comparable to \(\tau\), no geometric method can reliably produce small relative imbalance.
+
+% ============================================================
+\section{Barrier Modeling and Feasible Geometry}\label{sec:barriers}
+% ============================================================
+
+\subsection{Barrier set construction}
+
+Let \(\mathcal{F}=\{f_1,
+\dots,f_L\}\) be raw GIS features. A rule-based classifier maps each feature to a crossing class:
+\[
+  \kappa(f_\ell)\in\{\text{crossable},\text{penalized},\text{uncrossable}\}.
+\]
+Uncrossable features are buffered by feature-dependent radii \(r_\ell\geq0\). The barrier set is
+\[
+  B:=\bigcup_{\ell:\kappa(f_\ell)=\text{uncrossable}}\operatorname{buffer}(f_\ell,r_\ell).
+\]
+The feasible domain is \(\OmegaF=R\setminus B\).
+
+The barrier model has two mathematically distinct roles. In the Euclidean model, barriers remove infeasible polygonal area after the power cells are computed. In the graph model, barriers also modify connectivity by deleting or penalizing graph edges.
+
+\subsection{Clipping operator}
+
+Define the clipping operator
+\[
+  \mathsf{Clip}_{\OmegaF}(A):=A\cap\OmegaF.
+\]
+For Euclidean power cells,
+\[
+  T_i=\mathsf{Clip}_{\OmegaF}(P_i).
+\]
+This enforces nonassignment of barrier interiors. However, clipping does not guarantee that \(T_i\) is connected.
+
+\begin{proposition}[Clipping preserves disjointness]\label{prop:clipping-disjoint}
+If \(\{P_i\}_{i=1}^{K}\) are pairwise disjoint up to boundary sets, then \(\{P_i\cap\OmegaF\}_{i=1}^{K}\) are pairwise disjoint up to boundary sets.
+\end{proposition}
+
+\begin{proof}
+For \(i\neq \ell\),
+\[
+  (P_i\cap\OmegaF)\cap(P_\ell\cap\OmegaF)=(P_i\cap P_\ell)\cap\OmegaF.
+\]
+If \(P_i\cap P_\ell\) is contained in a boundary set, then its intersection with \(\OmegaF\) is also contained in a boundary set.
+\end{proof}
+
+\begin{remark}[Clipping does not preserve connectedness]
+If a connected convex cell crosses a barrier that separates it into two components, then \(P_i\cap\OmegaF\) may be disconnected. Therefore, connectedness must be validated after clipping. In applications, disconnected fragments can be reassigned, merged with adjacent cells, or handled by switching to graph-geodesic mode.
+\end{remark}
+
+\subsection{Barrier-aware cost modification}
+
+An alternative to post hoc clipping is to introduce a barrier-aware cost
+\[
+  c_i^B(x)=\|x-s_i\|^2+\beta\,\psi_B(x,s_i),
+\]
+where \(\psi_B(x,s_i)\) penalizes barrier crossings between \(x\) and \(s_i\). For example, \(\psi_B\) may count intersections between the segment \([x,s_i]\) and barrier geometries. This approach can reduce post-clipping artifacts, but it generally destroys the linear half-plane structure that makes power diagrams computationally attractive. The hybrid design therefore uses pure power diagrams as the Euclidean default and graph-geodesic territories when barriers are operationally dominant.
+
+% ============================================================
+\section{BAMLP-G: Graph-Geodesic Walkability Model}\label{sec:graph}
+% ============================================================
+
+\subsection{Pedestrian graph}
+
+Let
+\[
+  G=(V,E,c)
+\]
+be a weighted graph representing pedestrian accessibility. Vertices \(V\) are intersections, endpoints, or sampled points along walkable features. Edges \(E\) represent walkable segments. The edge cost function
+\[
+  c:E\to(0,\infty)
+\]
+may encode distance, estimated time, slope-adjusted effort, crossing penalty, or any positive linear combination of such quantities.
+
+The shortest-path distance between vertices \(u,v\in V\) is
+\[
+  \rho_G(u,v):=\inf_{\gamma:u\leadsto v}\sum_{e\in\gamma}c(e),
+\]
+where \(\gamma
+\) ranges over all paths from \(u\) to \(v\). Household locations are projected to the graph by a map
+\[
+  \pi:X\to V
+\]
+or, more generally, to points along graph edges.
+
+\subsection{Network Voronoi cells}
+
+Given source nodes \(q_1,
+\dots,q_K\in V\), the uncapacitated network Voronoi cell of source \(i\) is
+\[
+  V_i^G:=\{v\in V:\rho_G(q_i,v)\leq \rho_G(q_\ell,v)\text{ for all }\ell\}.
+\]
+A household \(x_j\) is assigned according to the graph distance \(\rho_G(q_i,\pi(x_j))\). This replaces straight-line proximity with realized pedestrian proximity.
+
+\subsection{Additively weighted graph cells}
+
+To mirror the Euclidean power-weight mechanism, define an additively weighted graph distance
+\[
+  d_i^{G,\theta}(v):=\rho_G(q_i,v)-\theta_i.
+\]
+The graph Laguerre cell is
+\[
+  V_i^{G,\theta}:=\{v\in V:d_i^{G,\theta}(v)\leq d_\ell^{G,\theta}(v)\text{ for all }\ell\}.
+\]
+Increasing \(\theta_i\) expands the graph territory of source \(i\), analogous to increasing \(\omega_i\) in the Euclidean power model.
+
+The empirical graph workload is
+\[
+  W_i^G(\theta)=\sum_{j:\pi(x_j)\in V_i^{G,\theta}}a_j.
+\]
+A capacity-balancing update is
+\[
+  \theta_i^{(t+1)}=\theta_i^{(t)}+\eta_t(m_i-W_i^G(\theta^{(t)})).
+\]
+This is nonsmooth because graph assignments change discretely, but it is deterministic under fixed tie-breaking.
+
+\subsection{Capacity-aware multi-source expansion}
+
+A direct operational algorithm is simultaneous multi-source shortest-path expansion. Initially, each source \(q_i\) owns itself and has workload zero. A global priority queue stores frontier events of the form \((\text{cost},i,v)\). At each step, the smallest-cost event is popped. If vertex \(v\) is unassigned, it is assigned to territory \(i\), provided territory \(i\) is still allowed to grow. Household weights projected to \(v\) are added to \(W_i\). The frontier then relaxes neighboring edges.
+
+Capacity may be enforced in two ways.
+
+\begin{enumerate}
+  \item \textbf{Hard capacity:} Territory \(i\) stops expanding once \(W_i\geq m_i\). This gives strong workload control but can create frontier artifacts.
+  \item \textbf{Soft capacity:} Territory \(i\) continues expanding with an additional congestion penalty \(\alpha\phi(W_i/m_i)\), where \(\phi\) is increasing. This gives smoother territories but weaker capacity guarantees.
+\end{enumerate}
+
+A soft-capacity priority value can be written
+\[
+  \rho_G(q_i,v)+\alpha\phi\!\left(\frac{W_i}{m_i}\right).
+\]
+Common choices include
+\[
+  \phi(r)=r,
+  \qquad
+  \phi(r)=r^2,
+  \qquad
+  \phi(r)=\frac{r}{1-r}\quad (r<1).
+\]
+
+\subsection{Connectivity of graph territories}
+
+\begin{proposition}[Source-connected expansion]\label{prop:source-connected}
+Suppose a territory grows by accepting only vertices reached from its current assigned set through a predecessor edge in the shortest-path expansion. Then the induced subgraph assigned to that territory is connected.
+\end{proposition}
+
+\begin{proof}
+Proceed by induction on accepted vertices. Initially, each territory contains only its source, so it is connected. When a new vertex \(v\) is accepted by territory \(i\), it is accepted through an edge from a previously assigned predecessor vertex \(u\) in territory \(i\). Adding \(v\) and edge \((u,v)\) preserves connectedness. By induction, the assigned subgraph remains connected after every accepted vertex.
+\end{proof}
+
+The proposition is deliberately local. It does not imply global optimality or perfect balance. It says that a particular expansion rule preserves the operationally important condition of source-connectedness.
+
+\subsection{Graph-to-polygon conversion}
+
+The graph output is an assignment on \(V\), \(E\), and projected households. Many downstream systems require polygons. Let \(G_i\) be the subgraph assigned to territory \(i\). A polygonization operator
+\[
+  \Pi_{\mathrm{poly}}: \{G_i, X_i\}\mapsto T_i\subset\OmegaF
+\]
+may be constructed by one of the following methods:
+
+\begin{enumerate}
+  \item unioning buffered graph edges and assigned household points;
+  \item constructing alpha shapes over assigned graph vertices and households;
+  \item rasterizing the assigned territory and extracting contour polygons;
+  \item computing a constrained planar subdivision seeded by graph territories.
+\end{enumerate}
+
+The operator should satisfy three invariants whenever possible:
+\[
+  T_i\cap T_\ell=\varnothing\quad(i\neq \ell),
+  \qquad
+  \bigcup_iT_i\approx\OmegaF,
+  \qquad
+  G_i\text{ is connected}.
+\]
+The notation \(\approx\) acknowledges finite-resolution polygonization and barrier exclusions.
+
+% ============================================================
+\section{Stability, Margins, and Determinism}\label{sec:stability}
+% ============================================================
+
+Research-grade territory generation must address reproducibility. Determinism is not merely an engineering preference; it is a mathematical property of the assignment map once all ties and numerical tolerances are fixed.
+
+\subsection{Power assignment margins}
+
+For a household \(x_j\), define the best and second-best power scores
+\[
+  b_j:=\min_i d_i^\omega(x_j),
+\]
+and
+\[
+  r_j:=\min_{i:d_i^\omega(x_j)>b_j} d_i^\omega(x_j),
+\]
+with the convention that ties are resolved by a fixed order. The power margin is
+\[
+  \Delta_j:=r_j-b_j.
+\]
+The global empirical margin is
+\[
+  \Delta_*:=\min_{1\leq j\leq N}\Delta_j.
+\]
+If \(\Delta_*>0\), every household lies a positive power-distance gap away from changing territory.
+
+\begin{proposition}[Assignment stability under score perturbation]\label{prop:margin-stability}
+Suppose every power score \(d_i^\omega(x_j)\) is perturbed by at most \(\delta\), uniformly over all \(i,j\). If \(2\delta<\Delta_*\), then no household assignment changes.
+\end{proposition}
+
+\begin{proof}
+For any household \(x_j\), let \(i^*\) be the assigned index before perturbation and let \(\ell\neq i^*\). Before perturbation,
+\[
+  d_\ell^\omega(x_j)-d_{i^*}^\omega(x_j)\geq \Delta_j\geq\Delta_*.
+\]
+After perturbation, the worst case decreases the competitor score by \(\delta\) and increases the winner score by \(\delta\), so the new gap is at least \(\Delta_*-2\delta\). If \(2\delta<\Delta_*\), the gap remains positive. Hence the winner remains unchanged.
+\end{proof}
+
+\subsection{Coordinate and weight perturbations}
+
+Let sites and weights be perturbed to \(\tilde{s}_i=s_i+h_i\) and \(\tilde{\omega}_i=\omega_i+\xi_i\). For a household \(x\),
+\[
+\begin{aligned}
+|\|x-\tilde{s}_i\|^2-\tilde{\omega}_i-(\|x-s_i\|^2-\omega_i)|
+&=|\|x-s_i-h_i\|^2-\|x-s_i\|^2-\xi_i|\\
+&\leq 2\|x-s_i\|\|h_i\|+\|h_i\|^2+|\xi_i|.
+\end{aligned}
+\]
+If \(\|x-s_i\|\leq D\), \(\|h_i\|\leq h\), and \(|\xi_i|\leq \xi\), then the uniform perturbation bound is
+\[
+  \delta\leq 2Dh+h^2+\xi.
+\]
+Combining with Proposition~\ref{prop:margin-stability} gives a concrete sufficient condition for assignment stability.
+
+\subsection{Deterministic tie-breaking}
+
+If \(\Delta_*=0\), at least one household lies exactly on a power boundary or graph-distance tie. Determinism is still possible if ties are resolved by a total order \(\prec\) on territory identifiers:
+\[
+  z_j=\min_{\prec}\argmin_i d_i^\omega(x_j).
+\]
+The same principle applies to graph frontiers: equal-priority queue events are ordered lexicographically by cost, territory identifier, vertex identifier, and edge identifier.
+
+% ============================================================
+\section{Quality Metrics}\label{sec:metrics}
+% ============================================================
+
+A partition is not a single scalar output. It should be evaluated across workload, geometry, topology, and travel effort.
+
+\subsection{Workload metrics}
+
+The normalized root mean squared workload error is
+\[
+  \operatorname{NRMSE}_W
+  :=\frac{1}{\tau}\sqrt{\frac{1}{K}\sum_{i=1}^{K}(W_i-\tau)^2}.
+\]
+The maximum relative deviation is
+\[
+  \operatorname{MaxDev}_W
+  :=\max_i\frac{|W_i-\tau|}{\tau}.
+\]
+The coefficient of variation is
+\[
+  \operatorname{CV}_W
+  :=\frac{\sqrt{K^{-1}\sum_i(W_i-\bar W)^2}}{\bar W},
+  \qquad \bar W=M/K.
+\]
+
+\subsection{Compactness metrics}
+
+The Polsby--Popper compactness score is
+\[
+  \operatorname{PP}(T_i)
+  :=\frac{4\pi\area(T_i)}{\perim(T_i)^2}.
+\]
+It lies in \((0,1]\) for sufficiently regular planar regions, with a circle achieving \(1\). Since real territories are clipped by barriers and service boundaries, this score should be interpreted diagnostically rather than as a rigid objective.
+
+A moment-based compactness score around site \(s_i\) is
+\[
+  I_i:=\int_{T_i}\|x-s_i\|^2\dd x.
+\]
+For empirical households, the workload-weighted analog is
+\[
+  I_i^\mu:=\sum_{j:x_j\in T_i}a_j\|x_j-s_i\|^2.
+\]
+
+\subsection{Topological metrics}
+
+Let \(\#\operatorname{cc}(T_i)\) be the number of connected components of polygon \(T_i\). A polygon-contiguity penalty is
+\[
+  \mathcal{K}_{\mathrm{poly}}
+  :=\sum_{i=1}^{K}\bigl(\#\operatorname{cc}(T_i)-1\bigr)_+.
+\]
+For graph territories, let \(G_i\) be the induced assigned subgraph. The graph-contiguity penalty is
+\[
+  \mathcal{K}_{G}:=\sum_{i=1}^{K}\bigl(\#\operatorname{cc}(G_i)-1\bigr)_+.
+\]
+
+\subsection{Travel metrics}
+
+For graph-geodesic territories with sources \(q_i\), the mean workload-weighted source distance is
+\[
+  \overline{D}_i
+  :=\frac{1}{W_i}\sum_{j:z_j=i}a_j\rho_G(q_i,\pi(x_j)).
+\]
+The systemwide graph travel energy is
+\[
+  \mathcal{D}_G
+  :=\sum_{i=1}^{K}\sum_{j:z_j=i}a_j\rho_G(q_i,\pi(x_j)).
+\]
+The maximum within-territory graph radius is
+\[
+  R_i^G:=\max_{j:z_j=i}\rho_G(q_i,\pi(x_j)).
+\]
+A useful Euclidean-vs-graph distortion diagnostic is
+\[
+  \Gamma_j
+  :=\frac{\rho_G(q_{z_j},\pi(x_j))}{\|x_j-s_{z_j}\|+\epsilon_0},
+\]
+where \(\epsilon_0>0\) prevents division by zero. Large values of \(\Gamma_j\) indicate that Euclidean closeness is a poor proxy for walkability.
+
+% ============================================================
+\section{Computational Complexity}\label{sec:complexity}
+% ============================================================
+
+\subsection{Euclidean assignment}
+
+With direct evaluation, assigning \(N\) households to \(K\) power sites costs
+\[
+  \mathcal{O}(NK)
+\]
+per iteration. If the power diagram is explicitly constructed first, point-location queries can reduce repeated assignment cost, but diagram construction and clipping introduce geometric overhead. In two dimensions, an unclipped power diagram for \(K\) sites has combinatorial complexity \(\mathcal{O}(K)\) under general position, while clipping against a polygonal feasible domain depends on the number of boundary and barrier vertices.
+
+If \(I\) balancing iterations are used, the assignment part costs
+\[
+  \mathcal{O}(INK).
+\]
+Spatial indexing, bounding boxes, and local neighborhood pruning can improve practical performance.
+
+\subsection{Graph-geodesic expansion}
+
+A multi-source Dijkstra expansion on \(G=(V,E)
+\) with a binary heap costs
+\[
+  \mathcal{O}(|E|\log |V|).
+\]
+If capacity penalties require repeated reweighting or restarts, this cost is multiplied by the number of outer balancing rounds. Household projection to the graph adds preprocessing cost depending on the spatial index used for nearest-edge or nearest-node lookup.
+
+\subsection{Polygonization}
+
+Polygonization cost depends strongly on method. Buffered-edge union is dominated by geometric union operations. Alpha-shape construction depends on Delaunay triangulation or local neighborhood computation. Rasterization depends on grid resolution \(h\), with an approximate pixel count proportional to \(\area(\OmegaF)/h^2\). Because polygonization can dominate runtime in complex GIS regions, it should be benchmarked separately from assignment.
+
+% ============================================================
+\section{Model Selection: When Euclidean Is Not Enough}\label{sec:model-selection}
+% ============================================================
+
+The Euclidean model should be preferred when it is accurate enough because it is faster, smoother, and easier to inspect. The graph-geodesic model should be used when barriers or street topology make Euclidean distance misleading. This decision can be formalized by diagnostics.
+
+Let \(z_j^E\) be the Euclidean assignment and \(z_j^G\) the graph-geodesic assignment. Define the disagreement rate
+\[
+  \operatorname{Disagree}(E,G)
+  :=\frac{1}{M}\sum_{j=1}^{N}a_j\one\{z_j^E\neq z_j^G\}.
+\]
+A large disagreement rate indicates that the two geometries encode meaningfully different operational territories.
+
+Another diagnostic is the average distortion
+\[
+  \operatorname{Distort}:=\frac{1}{M}\sum_{j=1}^{N}a_j
+  \frac{\rho_G(q_{z_j^E},\pi(x_j))}{\|x_j-s_{z_j^E}\|+\epsilon_0}.
+\]
+Regions with high distortion, high barrier density, or disconnected feasible components should trigger graph-geodesic mode or at least post-Euclidean validation.
+
+% ============================================================
+\section{Experimental Design}\label{sec:experiments}
+% ============================================================
+
+A research-grade empirical evaluation should compare at least four methods:
+
+\begin{enumerate}
+  \item ordinary Euclidean Voronoi partitioning;
+  \item uncapacitated weighted \(k\)-means assignment;
+  \item balanced Euclidean power partitioning;
+  \item balanced graph-geodesic partitioning.
+\end{enumerate}
+
+Test regions should include urban grids, suburban cul-de-sacs, river-separated neighborhoods, highway-separated neighborhoods, rail-separated neighborhoods, and sparse rural areas. Each method should be evaluated on workload balance, compactness, polygon validity, polygon contiguity, graph contiguity, average travel burden, maximum travel burden, and runtime.
+
+Ablation studies should include:
+
+\begin{itemize}
+  \item no barrier clipping versus barrier clipping;
+  \item Euclidean distance versus graph distance;
+  \item hard capacity versus soft capacity;
+  \item fixed sites versus centroid updates;
+  \item household count weights versus heterogeneous workload weights;
+  \item polygonization method for graph territories.
+\end{itemize}
+
+The strongest empirical claim would not be that one model dominates everywhere. Rather, the expected finding is conditional: Euclidean power diagrams are preferable in low-barrier environments, while graph-geodesic territories improve operational realism in high-barrier or poorly connected environments.
+
+% ============================================================
+\section{Limitations and Open Mathematical Questions}\label{sec:open}
+% ============================================================
+
+Several mathematical and computational questions remain open in the applied setting.
+
+First, empirical atomic workload prevents universal exact balancing. The continuous semi-discrete theory gives prescribed masses under regularity, but operational households are discrete. Quantifying the best possible imbalance under spatial contiguity constraints is a difficult combinatorial-geometric problem.
+
+Second, barrier clipping preserves disjointness but not connectedness. A complete theory of capacity-constrained power diagrams under obstacle-avoiding geodesic distance would be more faithful to the application, but such cells are no longer simple convex polygons.
+
+Third, graph-to-polygon conversion is not unique. The same connected graph territory may admit multiple plausible polygonal representations. A rigorous polygonization theory would define an optimization problem whose solution balances coverage, nonoverlap, smoothness, and fidelity to the assigned graph.
+
+Fourth, stability under GIS perturbations deserves deeper treatment. Small changes in road tags, household geocoding, or barrier buffers can alter assignments near cell boundaries. Margin-based stability gives one sufficient condition, but practical robustness requires probabilistic or smoothed analysis.
+
+Finally, the hybrid Euclidean/graph decision rule can itself be learned or optimized. One could define a meta-objective that chooses the cheapest model satisfying prescribed accuracy and walkability diagnostics.
+
+% ============================================================
+\section{Conclusion}\label{sec:conclusion}
+% ============================================================
+
+This manuscript introduces Barrier-Aware Metric-Laguerre Partitioning (BAMLP) as a named algorithmic framework for automated turf generation. The Euclidean specialization, BAMLP-E, shows that prescribed-workload territories naturally lead to power diagrams and a semi-discrete optimal-transport dual. The graph-geodesic specialization, BAMLP-G, replaces straight-line distance with pedestrian shortest-path distance, allowing territories to reflect operational walkability in the presence of barriers. The empirical household setting introduces indivisibility and computational hardness, so the correct practical target is not universal exact equality but deterministic construction with explicit imbalance, compactness, contiguity, and travel diagnostics.
+
+The resulting framework is mathematically interpretable and operationally useful. It separates the problem into four coupled layers: workload measure, distance geometry, barrier feasibility, and polygonal representation. This separation makes the system inspectable, extensible, and suitable for rigorous empirical validation.
+
+% ============================================================
+\appendix
+\section{Additional Derivations}
+% ============================================================
+
+\subsection{Pairwise power boundary equation}
+
+The boundary between power cells \(i\) and \(\ell\) is the set of \(x\) satisfying
+\[
+  \|x-s_i\|^2-\omega_i=\|x-s_\ell\|^2-\omega_\ell.
+\]
+Expanding gives
+\[
+  \|x\|^2-2x\cdot s_i+\|s_i\|^2-\omega_i
+  =
+  \|x\|^2-2x\cdot s_\ell+\|s_\ell\|^2-\omega_\ell.
+\]
+Canceling \(\|x\|^2\),
+\[
+  2x\cdot(s_\ell-s_i)
+  = \|s_\ell\|^2-\|s_i\|^2+\omega_i-\omega_\ell.
+\]
+Thus every pairwise power boundary is a line. The cell is an intersection of half-planes.
+
+\subsection{Gauge normalization}
+
+Power assignments are invariant under adding the same constant to every weight:
+\[
+  \|x-s_i\|^2-(\omega_i+c)
+  = \bigl(\|x-s_i\|^2-\omega_i\bigr)-c.
+\]
+Subtracting \(c\) from every score does not change any argmin. Therefore the weight vector is identifiable only up to additive constants. A numerical implementation should enforce a gauge such as
+\[
+  \sum_i\omega_i=0
+\]
+or
+\[
+  \omega_1=0.
+\]
+
+\subsection{Soft-capacity penalty as regularization}
+
+Instead of enforcing hard prescribed masses, one may minimize
+\[
+  \sum_{i=1}^{K}\int_{T_i}\|x-s_i\|^2\dd\mu(x)
+  +\lambda\sum_{i=1}^{K}\bigl(\mu(T_i)-m_i\bigr)^2.
+\]
+For fixed current workloads, the marginal penalty for assigning additional infinitesimal mass to cell \(i\) is approximately
+\[
+  2\lambda(\mu(T_i)-m_i).
+\]
+This suggests an additive assignment score
+\[
+  \|x-s_i\|^2 + 2\lambda(W_i-m_i),
+\]
+which is another route to capacity-aware weighted assignment. Unlike the exact prescribed-mass dual, this soft formulation permits controlled imbalance in exchange for numerical smoothness.
+
+% ============================================================
+\begin{thebibliography}{99}
+
+\bibitem{Aurenhammer1987}
+F. Aurenhammer.
+Power diagrams: properties, algorithms and applications.
+\emph{SIAM Journal on Computing}, 16(1):78--96, 1987.
+
+\bibitem{AurenhammerHoffmannAronov1998}
+F. Aurenhammer, F. Hoffmann, and B. Aronov.
+Minkowski-type theorems and least-squares clustering.
+\emph{Algorithmica}, 20:61--76, 1998.
+
+\bibitem{Brenier1991}
+Y. Brenier.
+Polar factorization and monotone rearrangement of vector-valued functions.
+\emph{Communications on Pure and Applied Mathematics}, 44(4):375--417, 1991.
+
+\bibitem{Erwig2000}
+M. Erwig.
+The graph Voronoi diagram with applications.
+\emph{Networks}, 36(3):156--163, 2000.
+
+\bibitem{Merigot2011}
+Q. M\'{e}rigot.
+A multiscale approach to optimal transport.
+\emph{Computer Graphics Forum}, 30(5):1583--1592, 2011.
+
+\bibitem{Okabe2000}
+A. Okabe, B. Boots, K. Sugihara, and S. N. Chiu.
+\emph{Spatial Tessellations: Concepts and Applications of Voronoi Diagrams}.
+Wiley, second edition, 2000.
+
+\bibitem{PolsbyPopper1991}
+D. Polsby and R. Popper.
+The third criterion: compactness as a procedural safeguard against partisan gerrymandering.
+\emph{Yale Law \& Policy Review}, 9(2):301--353, 1991.
+
+\bibitem{Santambrogio2015}
+F. Santambrogio.
+\emph{Optimal Transport for Applied Mathematicians}.
+Birkh\"auser, 2015.
+
+\bibitem{Villani2003}
+C. Villani.
+\emph{Topics in Optimal Transportation}.
+American Mathematical Society, 2003.
+
+\bibitem{Villani2009}
+C. Villani.
+\emph{Optimal Transport: Old and New}.
+Springer, 2009.
+
+\end{thebibliography}
+
+\end{document}
