@@ -37,6 +37,8 @@
 \usepackage{float}
 \usepackage{makecell}
 \usepackage{forest}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 
 \graphicspath{{figures/}}
 
@@ -88,7 +90,11 @@
 }
 
 \pagenumbering{gobble}
-\author{Brandon Belna}
+\author{
+  Brandon Belna\thanks{Independent Researcher.
+  Correspondence: \texttt{brandonalexbelna@gmail.com}.}
+}
+\date{June 2, 2026}
 
 \begin{document}
 \maketitle
@@ -124,6 +130,9 @@ workload balance, compactness, contiguity, and travel burden.
 \vspace{22pt}
 \noindent\textbf{Keywords:} spatial partitioning; power diagrams; Laguerre diagrams; semi-discrete optimal transport; additively weighted Voronoi diagrams; graph-geodesic distance; capacity balancing; territorial design; districting; GIS; walkability.
 
+\vspace{8pt}
+\noindent\textbf{2020 Mathematics Subject Classification:} 90B80; 49Q22; 90C25; 65K10; 68U05; 52C99.
+
 \newpage
 \pagenumbering{roman}
 \tableofcontents
@@ -158,7 +167,7 @@ The individual ingredients of BAMLP are, by design, classical: power diagrams \c
 
 \subsection{Organization}
 
-Section~\ref{sec:related} situates BAMLP in the literature. Section~\ref{sec:objects} defines the geographic, measure-theoretic, and graph-theoretic objects. Section~\ref{sec:problem} states the balanced partitioning problem and its relation to the constructive reductions. Section~\ref{sec:bamlp} states the abstract algorithm. Section~\ref{sec:dual} develops the cost-agnostic capacity dual. Section~\ref{sec:euclidean} specializes it to Euclidean power diagrams and proves the convergence theorem. Section~\ref{sec:discrete} treats atomic workload, NP-hardness, and the tight indivisibility bound. Section~\ref{sec:barriers} formalizes barrier modeling. Section~\ref{sec:graph} develops the walkability model. Section~\ref{sec:stability} gives stability and determinism results. Section~\ref{sec:metrics} defines validation metrics. Section~\ref{sec:complexity} studies computational complexity. Section~\ref{sec:experiments} reports the experiments.
+Section~\ref{sec:related} situates BAMLP in the literature. Section~\ref{sec:objects} defines the geographic, measure-theoretic, and graph-theoretic objects. Section~\ref{sec:problem} states the balanced partitioning problem and its relation to the constructive reductions. Section~\ref{sec:bamlp} states the abstract algorithm (Algorithm~\ref{alg:bamlp}). Section~\ref{sec:dual} develops the cost-agnostic capacity dual. Section~\ref{sec:euclidean} specializes it to Euclidean power diagrams and proves the convergence theorem. Section~\ref{sec:discrete} treats atomic workload, NP-hardness, and the tight indivisibility bound. Section~\ref{sec:barriers} formalizes barrier modeling. Section~\ref{sec:graph} develops the walkability model. Section~\ref{sec:stability} gives stability and determinism results. Section~\ref{sec:metrics} defines validation metrics. Section~\ref{sec:complexity} studies computational complexity. Section~\ref{sec:experiments} reports the experiments.
 
 \subsection{Related work}\label{sec:related}
 
@@ -349,25 +358,29 @@ The central algorithm of this paper is Barrier-Aware Metric-Laguerre Partitionin
 
 Abstractly, BAMLP starts with a metric space, a finite workload measure, territory generators, and target masses. It then forms additively weighted metric cells by assigning each workload atom to the generator minimizing operational distance minus an additive capacity weight. If a territory has too little workload, its additive weight is increased, expanding the cell. If it has too much workload, its additive weight is decreased, contracting the cell. This is the Metric-Laguerre principle.
 
-\medskip
-\noindent\textbf{Algorithm 1: Barrier-Aware Metric-Laguerre Partitioning (BAMLP).}
+\begin{algorithm}[H]
+\caption{Barrier-Aware Metric-Laguerre Partitioning (BAMLP)}\label{alg:bamlp}
+\begin{algorithmic}[1]
+\Require service region $R$, barrier set $B$, households $X$ with weights $\{a_j\}$, territory count $K$, target masses $\{m_i\}$
+\Ensure territories $\{T_i\}_{i=1}^{K}$ of the feasible domain $\OmegaF=R\setminus B$
+\State choose an operational metric: squared Euclidean (BAMLP-E), graph-geodesic (BAMLP-G), or another movement cost $c_i(\cdot)$
+\State $\OmegaF \gets R\setminus B$ \Comment{remove excluded barrier geometry}
+\State represent workload as a finite measure $\mu$ (the weighted empirical measure $\mu_N$)
+\State choose generators $\{s_i\}$ (or graph sources $\{q_i\}$) and target masses $\{m_i\}$
+\State $\omega \gets 0$ \Comment{initialize additive capacity weights}
+\Repeat
+  \State assign each household $x_j$ to $z_j \gets \argmin_i\bigl(c_i(x_j)-\omega_i\bigr)$
+  \State $W_i \gets \sum_{j:\,z_j=i} a_j$ for all $i$ \Comment{territory workloads}
+  \State $\omega_i \gets \omega_i + \eta\,(m_i - W_i)$ for all $i$ \Comment{expand underloaded, contract overloaded cells}
+  \State $\omega \gets \omega - \bar\omega\,\mathbf 1$ \Comment{gauge normalization; common shifts do not affect assignments}
+  \State \textbf{optionally} update generators by centroid, medoid, or graph-center rules
+\Until{workloads balanced to tolerance}
+\State clip or polygonize territories against $\OmegaF$
+\State validate balance, contiguity, compactness, barrier compliance, and travel burden
+\end{algorithmic}
+\end{algorithm}
 
-\begin{enumerate}
-  \item Choose an operational metric: squared Euclidean distance for BAMLP-E, graph-geodesic distance for BAMLP-G, or another movement cost.
-  \item Build the feasible domain by removing excluded barrier geometry from the service region.
-  \item Represent workload as a finite measure, usually the weighted empirical household measure.
-  \item Choose territory generators and target workloads.
-  \item Initialize additive capacity weights.
-  \item Assign each household to the generator minimizing distance minus capacity weight.
-  \item Compute territory workloads.
-  \item Increase the weights of underloaded territories and decrease the weights of overloaded territories.
-  \item Normalize additive weights, since common shifts do not affect assignments.
-  \item Optionally update generators by centroid, medoid, or graph-center rules.
-  \item Clip or polygonize territories against the feasible domain.
-  \item Validate workload balance, contiguity, compactness, barrier compliance, and travel burden.
-\end{enumerate}
-
-BAMLP is therefore not merely a Euclidean turfing heuristic. It is a partitioning template parameterized by a distance and a measure. BAMLP-E is the squared-Euclidean Laguerre specialization. BAMLP-G is the graph-geodesic specialization.
+BAMLP is therefore not merely a Euclidean canvassing heuristic. It is a partitioning template parameterized by a distance and a measure. BAMLP-E is the squared-Euclidean Laguerre specialization. BAMLP-G is the graph-geodesic specialization.
 
 \begin{remark}[On the name and the ``metric-measure'' framing]\label{rem:naming}
 We use ``metric'' and ``measure'' in their elementary sense---an assignment cost and a finite workload measure---and not in the sense of metric-measure (mm-)geometry \cite{Gromov2007} (Gromov--Hausdorff convergence, curvature-dimension conditions, Wasserstein geometry of the space itself), none of which is invoked here. Likewise ``Laguerre'' is literal only in the squared-Euclidean model, where additive weights produce affine bisectors and convex cells; for a general cost the additively weighted cells of Section~\ref{sec:dual} need not be convex or polyhedral, and we call them additively weighted metric cells. The name BAMLP records the Euclidean prototype, not a claim that every specialization is a Laguerre diagram.
@@ -616,29 +629,29 @@ Solving gives the stated centroid.
 
 \subsection{Euclidean algorithm}
 
-For empirical data, the following deterministic algorithm is the practical Euclidean construction.
+For empirical data, Algorithm~\ref{alg:bamlp-e} is the practical Euclidean construction.
 
-\medskip
-\noindent\textbf{Algorithm 2: BAMLP-E, the Euclidean Metric-Laguerre specialization.}
-
-\begin{enumerate}
-  \item Project all coordinates into a metric coordinate reference system.
-  \item Build the feasible domain \(\OmegaF=R\setminus B\).
-  \item Choose \(K\) or choose a maximum target workload and set \(K=\lceil M/\tau_{\max}\rceil\).
-  \item Initialize sites \(s_1,
-\dots,s_K\) by deterministic weighted clustering.
-  \item Set \(m_i=M/K\) for equal territories, or specify nonuniform capacities \(m_i\).
-  \item Initialize \(\omega_i=0\) for all \(i\).
-  \item Repeat until convergence:
-  \begin{enumerate}
-    \item assign each household \(x_j\) to an index minimizing \(\|x_j-s_i\|^2-\omega_i\);
-    \item compute empirical workloads \(W_i=\sum_{j:z_j=i}a_j\);
-    \item update \(\omega_i\leftarrow \omega_i+\eta_t(m_i-W_i)\);
-    \item normalize \(\omega\leftarrow \omega-\bar\omega\mathbf{1}\);
-    \item optionally recompute sites as weighted centroids.
-  \end{enumerate}
-  \item Construct power cells, clip cells to \(\OmegaF\), validate geometry, and compute diagnostics.
-\end{enumerate}
+\begin{algorithm}[H]
+\caption{BAMLP-E: the Euclidean Metric-Laguerre specialization}\label{alg:bamlp-e}
+\begin{algorithmic}[1]
+\Require households $X$ with weights $\{a_j\}$, service region $R$, barrier set $B$, step sizes $\{\eta_t\}$
+\Ensure clipped power cells $\{T_i\}_{i=1}^{K}$ with $W_i\approx m_i$
+\State project all coordinates into a metric coordinate reference system
+\State $\OmegaF \gets R\setminus B$
+\State choose $K$, or set $K=\lceil M/\tau_{\max}\rceil$ from a maximum target workload $\tau_{\max}$
+\State initialize sites $s_1,\dots,s_K$ by deterministic weighted clustering
+\State set $m_i \gets M/K$ (equal territories), or prescribe nonuniform capacities $m_i$
+\State $\omega_i \gets 0$ for all $i$
+\Repeat
+  \State $z_j \gets \argmin_i\bigl(\|x_j-s_i\|^2-\omega_i\bigr)$ for each household \Comment{fixed tie-break order}
+  \State $W_i \gets \sum_{j:\,z_j=i} a_j$ \Comment{empirical workloads}
+  \State $\omega_i \gets \omega_i + \eta_t\,(m_i - W_i)$ for all $i$
+  \State $\omega \gets \omega - \bar\omega\,\mathbf 1$ \Comment{gauge normalization}
+  \State \textbf{optionally} recompute sites $s_i$ as weighted centroids
+\Until{$\max_i|W_i-m_i|$ below tolerance}
+\State construct power cells, clip to $\OmegaF$, validate geometry, and compute diagnostics
+\end{algorithmic}
+\end{algorithm}
 
 The deterministic choices are the fixed site-initialization seed, fixed tie-breaking order, fixed projection rule, and fixed geometry-cleanup tolerances.
 
@@ -679,10 +692,10 @@ Membership in NP is immediate: a proposed partition of the weights can be checke
 \end{proof}
 
 \begin{remark}[Weak hardness]\label{rem:weak-hardness}
-\textsc{Partition} is only \emph{weakly} NP-complete: a standard dynamic program decides it in time $O(N\sum_j a_j)$, pseudo-polynomial in the magnitudes. For integer workloads of bounded magnitude---the operationally common case---exact balancing is therefore tractable, and the hardness of Proposition~\ref{prop:np-hard} bites only when weights span many orders of magnitude. This is reassuring rather than discouraging: the obstruction to exact balance is arithmetic indivisibility, quantified next, not intractable search.
+\textsc{Partition} is only \emph{weakly} NP-complete: a standard dynamic program decides it in time $O(N\sum_j a_j)$, pseudo-polynomial in the magnitudes. For integer workloads of bounded magnitude---the operationally common case---exact balancing is therefore tractable, and the hardness of Proposition~\ref{prop:np-hard} is felt only when weights span many orders of magnitude. The operative obstruction to exact balance is thus arithmetic indivisibility, quantified next, rather than intractable search.
 \end{remark}
 
-Therefore a research-grade algorithm should not promise exact equality for arbitrary household atoms. It should instead report an achieved imbalance and compare it against an indivisibility scale. A natural atomic scale is
+Therefore a principled algorithm should not promise exact equality for arbitrary household atoms. It should instead report an achieved imbalance and compare it against an indivisibility scale. A natural atomic scale is
 \[
   a_{\max}:=\max_{1\leq j\leq N}a_j.
 \]
@@ -897,7 +910,7 @@ The notation \(\approx\) acknowledges finite-resolution polygonization and barri
 \section{Stability, Margins, and Determinism}\label{sec:stability}
 % ============================================================
 
-Research-grade territory generation must address reproducibility. Determinism is not merely an engineering preference; it is a mathematical property of the assignment map once all ties and numerical tolerances are fixed.
+Reproducibility is a substantive requirement for territory generation, not an afterthought. Determinism is not merely an engineering preference; it is a mathematical property of the assignment map once all ties and numerical tolerances are fixed.
 
 \subsection{Power assignment margins}
 
@@ -1183,6 +1196,13 @@ Finally, the hybrid Euclidean/graph decision rule can itself be learned or optim
 This manuscript develops Barrier-Aware Metric-Laguerre Partitioning (BAMLP) as a framework for balanced territorial design, parameterized by a distance and a workload measure. We organized the capacity dual---concavity, gauge invariance, gradient, and existence/uniqueness of the weights---once for an arbitrary cost, so that the Euclidean power model (BAMLP-E) and the graph-geodesic model (BAMLP-G) are corollaries, and we repaired the logical dependency between the gradient identity and the prescribed-mass characterization. Beyond assembling the classical pieces, we contributed two quantitative results: a tight bound $(1-1/K)\,a_{\max}/\tau$ on the imbalance forced by household indivisibility, complementing the (weak) NP-hardness of exact balancing; and a convergence guarantee for the capacity-balancing iteration with an explicit Lipschitz constant $f_{\max}D/d_{\min}$ for the dual gradient. A deterministic reference implementation reproduces every figure and validates both results.
 
 The resulting framework is mathematically interpretable and operationally useful. It separates the problem into four coupled layers---workload measure, distance geometry, barrier feasibility, and polygonal representation---which makes the system inspectable, extensible, and suitable for the field validation outlined in Section~\ref{sec:field}.
+
+% ============================================================
+\section*{Code and data availability}
+% ============================================================
+\addcontentsline{toc}{section}{Code and data availability}
+
+A deterministic reference implementation accompanies this paper. It contains the power-cell clipping and capacity-balancing routines, the graph-geodesic model, and all quality metrics of Section~\ref{sec:metrics}, and it reproduces every figure and Table~\ref{tab:results} from a single seeded script. All experiments are synthetic; no third-party or personal data are used. Random seeds, tie-breaking orders, projection rules, and geometry-cleanup tolerances are fixed, so each reported number is bit-for-bit reproducible.
 
 % ============================================================
 \appendix
