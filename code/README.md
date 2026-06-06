@@ -21,8 +21,9 @@ pip install numpy scipy matplotlib shapely networkx
 python make_figs.py
 ```
 
-Outputs are written to `../tex/figures/*.pdf` and `../tex/tables/results.tex`.
-All randomness is seeded (`RNG_SEED = 20240531`), so the outputs are
+Outputs are written to `../tex/paper/figures/*.pdf` and
+`../tex/paper/tables/results.tex`. All randomness is seeded
+(`RNG_SEED = 20240531`), so the outputs are
 bit-reproducible. `make_figs.py` also prints, among other diagnostics, the
 maximum violation of the indivisibility bound of Theorem (Tight indivisibility
 bound) across 1200 random instances; it is `0` to machine precision, confirming

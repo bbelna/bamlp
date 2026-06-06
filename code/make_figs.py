@@ -2,12 +2,12 @@
 Generate all figures and the results table for the BAMLP manuscript.
 
 Outputs (relative to repo root):
-  tex/figures/voronoi_vs_power.pdf
-  tex/figures/convergence.pdf
-  tex/figures/barrier_disconnect.pdf
-  tex/figures/graph_vs_euclid.pdf
-  tex/figures/atomic_bound.pdf
-  tex/tables/results.tex
+  tex/paper/figures/voronoi_vs_power.pdf
+  tex/paper/figures/convergence.pdf
+  tex/paper/figures/barrier_disconnect.pdf
+  tex/paper/figures/graph_vs_euclid.pdf
+  tex/paper/figures/atomic_bound.pdf
+  tex/paper/tables/results.tex
 
 All experiments are synthetic, seeded, and deterministic.
 """
@@ -26,8 +26,8 @@ from shapely.geometry import Polygon, MultiPolygon, box
 import bamlp as B
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FIG = os.path.normpath(os.path.join(HERE, "..", "tex", "figures"))
-TAB = os.path.normpath(os.path.join(HERE, "..", "tex", "tables"))
+FIG = os.path.normpath(os.path.join(HERE, "..", "tex", "paper", "figures"))
+TAB = os.path.normpath(os.path.join(HERE, "..", "tex", "paper", "tables"))
 os.makedirs(FIG, exist_ok=True)
 os.makedirs(TAB, exist_ok=True)
 
